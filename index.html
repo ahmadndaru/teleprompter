@@ -1,0 +1,1227 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teleprompter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme:light dark;
+    --bg:#f5f5f7; --surface:#ffffff; --group:#ffffff; --inspector:#f5f5f7; --sidebar:#f0f0f3;
+    --fill:rgba(120,120,128,.12); --fill2:rgba(120,120,128,.22); --seg-on:#ffffff;
+    --label:#1d1d1f; --label2:rgba(60,60,67,.62); --label3:rgba(60,60,67,.32); --sep:rgba(60,60,67,.16);
+    --accent:#0071e3; --accent2:#0077ed; --red:#ff3b30; --green:#34c759; --orange:#ff9500;
+    --shadow:0 1px 2px rgba(0,0,0,.04),0 10px 30px rgba(0,0,0,.08);
+    --font:'Inter',-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;
+    --display:'Inter',-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI Variable Display','Segoe UI',system-ui,sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#000; --surface:#1c1c1e; --group:#1c1c1e; --inspector:#111113; --sidebar:#151517;
+      --fill:rgba(120,120,128,.24); --fill2:rgba(120,120,128,.38); --seg-on:#636366;
+      --label:#f5f5f7; --label2:rgba(235,235,245,.6); --label3:rgba(235,235,245,.3); --sep:rgba(84,84,88,.55);
+      --accent:#0a84ff; --accent2:#409cff; --red:#ff453a; --green:#30d158; --orange:#ff9f0a;
+      --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.4);
+    }
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--label);font:14px/1.45 var(--font);-webkit-font-smoothing:antialiased;letter-spacing:-.006em}
+  ::selection{background:rgba(0,113,227,.25)}
+  *::-webkit-scrollbar{width:8px;height:8px}
+  *::-webkit-scrollbar-thumb{background:rgba(128,128,128,.32);border-radius:8px}
+  *::-webkit-scrollbar-track{background:transparent}
+
+  button,.btn{font:500 13px/1.2 var(--font);color:var(--label);background:var(--fill);border:0;border-radius:8px;padding:7px 12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;transition:background .15s,color .15s,transform .1s}
+  button:hover,.btn:hover{background:var(--fill2)}
+  button:active,.btn:active{transform:scale(.97)}
+  input,select,textarea{font:inherit;color:var(--label);background:var(--fill);border:0;border-radius:8px}
+  input:focus,select:focus,textarea:focus{outline:none;box-shadow:0 0 0 3px rgba(0,113,227,.35)}
+  svg.i{width:18px;height:18px;flex-shrink:0}
+  .ibtn{width:32px;height:32px;padding:0;border-radius:8px;background:transparent;color:var(--label2)}
+  .ibtn:hover{background:var(--fill);color:var(--label)}
+  .ibtn.danger:hover{color:var(--red)}
+  .link{background:none;padding:0;border-radius:0;color:var(--accent);font-weight:500;font-size:12px;cursor:pointer}
+  .link:hover{background:none;text-decoration:underline}
+  code{font:500 11.5px ui-monospace,'SF Mono',Consolas,monospace;background:var(--fill);border-radius:5px;padding:1px 5px;color:var(--label)}
+
+  #app{display:grid;grid-template-columns:280px 1fr;height:100vh}
+
+  /* sidebar */
+  #side{background:var(--sidebar);border-right:1px solid var(--sep);display:flex;flex-direction:column;min-height:0}
+  .side-top{display:flex;align-items:center;justify-content:space-between;padding:20px 12px 8px 20px}
+  .apptitle{font:700 22px/1.1 var(--display);letter-spacing:-.025em}
+  .tools{display:flex;gap:2px}
+  .tools .ibtn{color:var(--accent)}
+  .searchbox{margin:6px 12px 12px;display:flex;align-items:center;gap:7px;background:var(--fill);border-radius:9px;padding:0 10px;height:32px;color:var(--label2)}
+  .searchbox svg{width:15px;height:15px}
+  #search{background:transparent;padding:0;height:100%;flex:1;min-width:0;box-shadow:none;font-size:13px}
+  #search::placeholder{color:var(--label2)}
+  .side-label{padding:4px 22px 6px;font:600 11.5px/1 var(--font);color:var(--label2)}
+  #list{list-style:none;margin:0;padding:0 10px 10px;overflow:auto;flex:1}
+  #list li{position:relative;padding:8px 10px 8px 40px;border-radius:9px;cursor:pointer;margin-bottom:1px}
+  #list li::before{content:"";position:absolute;left:12px;top:10px;width:18px;height:18px;background:var(--accent);-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M14%203H7a2%202%200%200%200-2%202v14a2%202%200%200%200%202%202h10a2%202%200%200%200%202-2V8z%27/%3E%3Cpath%20d%3D%27M14%203v5h5M9%2013h6M9%2017h6%27/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M14%203H7a2%202%200%200%200-2%202v14a2%202%200%200%200%202%202h10a2%202%200%200%200%202-2V8z%27/%3E%3Cpath%20d%3D%27M14%203v5h5M9%2013h6M9%2017h6%27/%3E%3C/svg%3E") center/contain no-repeat}
+  #list li:hover{background:var(--fill)}
+  #list li.active{background:var(--accent);color:#fff}
+  #list li.active::before{background:#fff}
+  #list li.active .m{color:rgba(255,255,255,.8)}
+  #list li.plain{cursor:default;padding-left:12px;color:var(--label2)}
+  #list li.plain::before{display:none}
+  #list li.plain:hover{background:none}
+  #list li.plain .n{color:var(--label)}
+  #list .n{font-weight:600;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #list .m{color:var(--label2);font-size:11.5px;margin-top:1px}
+  #list .acts{display:flex;gap:6px;margin-top:8px}
+  #list .acts button{padding:5px 10px;font-size:12px}
+  #list .acts button.danger{color:var(--red)}
+  .side-foot{padding:8px 10px 14px;border-top:1px solid var(--sep);display:flex;flex-direction:column;gap:8px}
+  .srow{justify-content:flex-start;background:transparent;padding:8px 12px 8px 40px;border-radius:9px;position:relative;width:100%;font-size:13px}
+  .srow::before{content:"";position:absolute;left:12px;top:8px;width:18px;height:18px;background:var(--label2);-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%207h16M10%2011v6M14%2011v6M5.5%207l1%2012a2%202%200%200%200%202%202h7a2%202%200%200%200%202-2l1-12M9%207V4h6v3%27/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%207h16M10%2011v6M14%2011v6M5.5%207l1%2012a2%202%200%200%200%202%202h7a2%202%200%200%200%202-2l1-12M9%207V4h6v3%27/%3E%3C/svg%3E") center/contain no-repeat}
+  .srow em{margin-left:auto;font-style:normal;color:var(--label2);font-size:12px;font-variant-numeric:tabular-nums}
+  .srow:hover{background:var(--fill)}
+  .links{display:flex;gap:6px;align-items:center;padding:0 12px;color:var(--label3);font-size:12px}
+  .side-foot .note{color:var(--label2);font-size:11px;padding:0 12px;line-height:1.45}
+
+  /* area kerja */
+  #main{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--surface)}
+  header{height:58px;display:flex;align-items:center;gap:10px;padding:0 14px 0 30px;border-bottom:1px solid var(--sep);flex-shrink:0}
+  #title{flex:1;min-width:0;background:transparent;font:700 17px/1.2 var(--display);letter-spacing:-.015em;padding:6px 8px;margin-left:-8px;border-radius:7px}
+  #title:hover{background:var(--fill)}
+  #saved{color:var(--label2);font-size:12px}
+  .tb{display:flex;gap:2px}
+  .workspace{flex:1;display:grid;grid-template-columns:1fr 360px;min-height:0}
+  .editor{display:flex;flex-direction:column;min-height:0}
+  .page{flex:1;display:flex;min-height:0;padding-top:26px}
+  #script{flex:1;width:100%;max-width:820px;margin:0 auto;resize:none;background:transparent;padding:8px 52px 40px;font:400 17px/1.65 var(--font);letter-spacing:-.01em;border-radius:0;box-shadow:none!important}
+  #script::placeholder{color:var(--label3)}
+  .statusbar{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:9px 22px;border-top:1px solid var(--sep);color:var(--label2);font-size:11.5px}
+  #resumeInfo{color:var(--accent);font-weight:500}
+
+  /* inspector */
+  .settings{background:var(--inspector);border-left:1px solid var(--sep);overflow:auto;padding:18px 16px 30px;display:flex;flex-direction:column}
+  .settings > *{flex-shrink:0}
+  .start{display:flex;flex-direction:column;gap:8px;position:sticky;top:-18px;background:var(--inspector);padding:0 0 14px;z-index:4}
+  .cta{background:var(--accent);color:#fff;height:44px;border-radius:12px;font:600 15px/1 var(--font);letter-spacing:-.01em}
+  .cta:hover{background:var(--accent2)}
+  .cta svg{width:15px;height:15px}
+  .cta2{height:36px;border-radius:10px;color:var(--accent)}
+  .display{background:#1d1d1f;border-radius:16px;padding:7px;box-shadow:var(--shadow),inset 0 0 0 1px rgba(255,255,255,.07)}
+  .pv{position:relative;width:100%;border-radius:10px;overflow:hidden}
+  .pv .st{position:absolute;left:50%;top:50%;overflow:hidden}
+  .pv .tx{position:absolute;top:0;font-family:var(--display)}
+  .pv .mk{position:absolute;left:0;right:0;border-top:1px solid rgba(255,255,255,.25)}
+  .group-h{font:600 12px/1 var(--font);color:var(--label2);padding:22px 12px 8px}
+  .group{background:var(--group);border-radius:12px;box-shadow:0 0 0 .5px var(--sep);overflow:hidden}
+  .group > *{padding:10px 14px;position:relative;min-height:44px}
+  .group > * + *::before{content:"";position:absolute;left:14px;right:0;top:0;border-top:1px solid var(--sep)}
+  .group-f{font-size:11.5px;color:var(--label2);padding:8px 12px 0;line-height:1.45}
+  .row{display:grid;grid-template-columns:118px 1fr 44px;gap:10px;align-items:center;font-size:13px}
+  .row output{color:var(--label2);font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:4px;background:linear-gradient(to right,var(--accent) var(--p,50%),var(--fill2) var(--p,50%));box-shadow:none!important;cursor:pointer}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3),0 0 0 .5px rgba(0,0,0,.08)}
+  input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+  .chk{display:flex;align-items:center;gap:10px;font-size:13px;cursor:pointer}
+  .chk input{order:2;margin:0 0 0 auto;-webkit-appearance:none;appearance:none;width:40px;height:24px;border-radius:12px;background:var(--fill2);position:relative;transition:background .2s;cursor:pointer;flex-shrink:0}
+  .chk input::before{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .22s cubic-bezier(.3,.7,.4,1)}
+  .chk input:checked{background:var(--green)}
+  .chk input:checked::before{transform:translateX(16px)}
+  .chk input:focus{box-shadow:none}
+  .segrow{display:flex;align-items:center}
+  .seg{display:flex;flex:1;background:var(--fill);border-radius:9px;padding:2px;gap:2px}
+  .seg button{flex:1;background:transparent;border-radius:7px;padding:5px 0;font-size:12.5px}
+  .seg button:hover{background:transparent}
+  .seg button.on{background:var(--seg-on);box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04);font-weight:600}
+  .crow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px}
+  .crow select{padding:5px 8px;border-radius:7px;font-size:13px}
+  input[type=color]{-webkit-appearance:none;appearance:none;width:26px;height:26px;border-radius:50%;padding:0;background:none;cursor:pointer;box-shadow:0 0 0 1px var(--sep)}
+  input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+  input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}
+  .group > .navlist{padding:0}
+  .navlist{display:flex;flex-direction:column}
+  .navlist .it{display:flex;align-items:center;position:relative;min-height:44px}
+  .navlist .it + .it::before{content:"";position:absolute;left:14px;right:0;top:0;border-top:1px solid var(--sep)}
+  .navlist .it button.go{flex:1;min-width:0;justify-content:flex-start;background:transparent;border-radius:0;padding:12px 34px 12px 14px;font-size:13px;text-align:left;position:relative}
+  .navlist .it button.go span{overflow:hidden;text-overflow:ellipsis}
+  .navlist .it button.go::after{content:"";position:absolute;right:12px;top:50%;width:12px;height:12px;margin-top:-6px;background:var(--label3);-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M9%205l7%207-7%207%27%20stroke-width%3D%272.4%27/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M9%205l7%207-7%207%27%20stroke-width%3D%272.4%27/%3E%3C/svg%3E") center/contain no-repeat}
+  .navlist .it button.go:hover{background:var(--fill)}
+  .navlist .it button.x{background:transparent;color:var(--red);margin-right:8px;width:28px;height:28px;padding:0;border-radius:50%;font-size:12px}
+  .navlist .empty{padding:12px 14px;color:var(--label2);font-size:12px}
+  .shortcuts .kb{display:flex;justify-content:space-between;align-items:center;font-size:13px;min-height:38px;padding:8px 14px}
+  kbd{font:500 11.5px/1 var(--font);background:var(--fill);border-radius:5px;padding:4px 7px;color:var(--label);margin-left:4px;min-width:22px;display:inline-block;text-align:center}
+
+  /* teks script (pratinjau & prompter) */
+  .script p{margin:0}
+  .script .w{opacity:var(--dim,1);transition:opacity .3s}
+  .script .w.cl{opacity:1}
+  .script .w.cl.read{opacity:var(--dim,1)}
+  .script .note{font-size:.48em;font-weight:500;font-style:italic;color:rgba(235,235,245,.55);vertical-align:middle}
+  .script .pz{font-size:.34em;font-weight:600;color:#ff9f0a;background:rgba(255,159,10,.16);border-radius:999px;padding:.25em .9em;vertical-align:middle;text-transform:uppercase;letter-spacing:.1em;white-space:nowrap}
+  .script p.chap{font-size:.38em;line-height:2;font-weight:600;color:rgba(235,235,245,.5);text-transform:uppercase;letter-spacing:.18em;padding-top:.6em}
+  .script .w.bm{position:relative}
+  .script .w.bm::before{content:"";position:absolute;left:-.4em;top:.3em;width:.14em;height:.7em;background:#0a84ff;border-radius:3px}
+
+  /* layar prompter */
+  #prompter{position:fixed;inset:0;overflow:hidden;z-index:50;background:#000;font-family:var(--display)}
+  #prompter.idle{cursor:none}
+  #stage{position:absolute;left:50%;top:50%;overflow:hidden;
+    -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 12%,#000 88%,transparent 100%);
+            mask-image:linear-gradient(to bottom,transparent 0,#000 12%,#000 88%,transparent 100%)}
+  #ptext{position:absolute;top:0;will-change:transform;overflow-wrap:break-word;letter-spacing:-.015em}
+  #marker{position:absolute;left:0;right:0;height:0;border-top:1px solid rgba(255,255,255,.16);pointer-events:none}
+  #marker::before,#marker::after{content:"";position:absolute;top:-14px;width:5px;height:28px;border-radius:3px;background:#0a84ff}
+  #marker::before{left:12px}
+  #marker::after{right:12px}
+  #cd{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-weight:200;letter-spacing:-.04em;pointer-events:none;color:#fff}
+  #pbar{position:absolute;left:0;top:0;height:3px;background:#0a84ff;width:0;z-index:3;border-radius:0 3px 3px 0}
+  #hud{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:6px;border-radius:999px;background:rgba(36,36,38,.72);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);box-shadow:0 0 0 .5px rgba(255,255,255,.14),0 20px 50px rgba(0,0,0,.5);z-index:4;color:#fff;transition:opacity .35s,transform .35s;width:max-content;max-width:96vw;flex-wrap:wrap;justify-content:center;font-family:var(--font)}
+  #prompter.idle #hud{opacity:0;transform:translate(-50%,10px);pointer-events:none}
+  #hud .ibtn{color:rgba(255,255,255,.85);width:38px;height:38px;border-radius:50%}
+  #hud .ibtn:hover{background:rgba(255,255,255,.14);color:#fff}
+  #hud .ibtn.on{background:#fff;color:#000}
+  #hud .play{width:44px;height:44px;border-radius:50%;background:#fff;color:#000;padding:0}
+  #hud .play:hover{background:#e8e8ed}
+  #hud .play svg{width:20px;height:20px}
+  #hud .spd{display:flex;align-items:center;background:rgba(255,255,255,.08);border-radius:999px;margin-left:4px}
+  #hud .spd .ibtn{width:34px;height:34px}
+  #hud .val{min-width:42px;text-align:center;font-weight:600;font-size:13px;font-variant-numeric:tabular-nums}
+  #hud .sep{width:1px;height:22px;background:rgba(255,255,255,.16);margin:0 4px}
+  #hud .time{color:rgba(255,255,255,.62);font-size:12px;font-variant-numeric:tabular-nums;padding:0 8px;min-width:130px;text-align:center}
+  #nav{position:absolute;right:18px;top:18px;width:min(340px,90vw);max-height:70vh;overflow:auto;border-radius:16px;background:rgba(36,36,38,.8);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);box-shadow:0 0 0 .5px rgba(255,255,255,.14),0 20px 50px rgba(0,0,0,.5);color:#fff;padding:8px;z-index:5;font-family:var(--font)}
+  #nav .navhead{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:14px;padding:4px 4px 4px 10px}
+  #nav .navhead .ibtn{color:rgba(255,255,255,.7);width:28px;height:28px;border-radius:50%}
+  #nav h4{margin:10px 10px 4px;font-size:11px;font-weight:600;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.06em}
+  #nav .go{width:100%;justify-content:flex-start;background:transparent;color:#fff;border-radius:8px;padding:8px 10px;font-size:13px;text-align:left;overflow:hidden;text-overflow:ellipsis}
+  #nav .go:hover{background:#0a84ff}
+  #nav .hint{color:rgba(255,255,255,.5);font-size:12px;padding:2px 10px 6px}
+  #toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:rgba(0,0,0,.86);color:#fff;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-radius:999px;padding:10px 18px;font-size:13px;font-weight:500;z-index:100;max-width:90vw;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+  #toast button{background:rgba(255,255,255,.16);color:#409cff;border-radius:999px;padding:4px 11px;font-weight:600}
+  #drop{position:fixed;inset:0;z-index:90;background:rgba(245,245,247,.7);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);display:flex;align-items:center;justify-content:center;pointer-events:none}
+  @media (prefers-color-scheme: dark){ #drop{background:rgba(0,0,0,.6)} }
+  #drop .dz{display:flex;flex-direction:column;align-items:center;gap:10px;border:2px dashed var(--accent);border-radius:24px;padding:46px 72px;background:var(--surface);box-shadow:var(--shadow);font:600 20px/1.2 var(--display);letter-spacing:-.015em}
+  #drop .dz svg{width:46px;height:46px;color:var(--accent)}
+  #drop small{font:400 13px/1.4 var(--font);color:var(--label2)}
+  @media (max-width:1150px){ #app{grid-template-columns:240px 1fr} .workspace{grid-template-columns:1fr 320px} #script{padding:8px 28px 40px} }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-compose" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/><path d="M17.5 3.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4z"/></symbol>
+  <symbol id="i-import" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7.5 7.5L12 3l4.5 4.5"/><path d="M8 10H6.5A2.5 2.5 0 0 0 4 12.5v6A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5v-6a2.5 2.5 0 0 0-2.5-2.5H16"/></symbol>
+  <symbol id="i-dup" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M5.5 7l1 12a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.6v12.8a1 1 0 0 0 1.52.85l10.3-6.4a1 1 0 0 0 0-1.7L9.52 4.75A1 1 0 0 0 8 5.6z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4.2" height="14" rx="1.3" fill="currentColor"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.3" fill="currentColor"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></symbol>
+  <symbol id="i-rotate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4.5H15"/></symbol>
+  <symbol id="i-mirror" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18" stroke-dasharray="2 2.6"/><path d="M9 7L4 17h5zM15 7l5 10h-5z"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10a1 1 0 0 1 1 1v16l-6-4-6 4V5a1 1 0 0 1 1-1z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".9" fill="currentColor"/><circle cx="4.5" cy="12" r=".9" fill="currentColor"/><circle cx="4.5" cy="18" r=".9" fill="currentColor"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10M17 7L7 17"/></symbol>
+  <symbol id="i-docplus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></symbol>
+</svg>
+<div id="app">
+  <aside id="side">
+    <div class="side-top">
+      <div class="apptitle">Teleprompter</div>
+      <div class="tools">
+        <label class="btn ibtn" title="Impor naskah (.docx / .txt) — atau seret file ke jendela ini"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-import"/></svg><input type="file" id="importScript" accept=".docx,.txt,.md" multiple hidden></label>
+        <button class="ibtn" id="newBtn" title="Project baru"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-compose"/></svg></button>
+      </div>
+    </div>
+    <div class="searchbox"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"/></svg><input id="search" placeholder="Cari"></div>
+    <div class="side-label">Project</div>
+    <ul id="list"></ul>
+    <div class="side-foot">
+      <button id="trashBtn" class="srow"></button>
+      <div class="links"><button id="exportAllBtn" class="link" title="Unduh semua project sebagai file cadangan">Ekspor semua</button><span>·</span><label class="link" title="Muat project dari file cadangan .json">Impor cadangan<input type="file" id="importFile" accept=".json,application/json" hidden></label></div>
+      <div class="note">Project tersimpan otomatis di browser ini. Ekspor sesekali sebagai cadangan. Isi tempat sampah terhapus permanen setelah 30 hari.</div>
+    </div>
+  </aside>
+
+  <main id="main">
+    <header>
+      <input id="title" placeholder="Nama project">
+      <span id="saved"></span>
+      <div class="tb">
+        <button id="dupBtn" class="ibtn" title="Duplikat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-dup"/></svg></button>
+        <button id="exportBtn" class="ibtn" title="Ekspor project ini"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-share"/></svg></button>
+        <button id="delBtn" class="ibtn danger" title="Pindahkan ke tempat sampah"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trash"/></svg></button>
+      </div>
+    </header>
+    <div class="workspace">
+      <section class="editor">
+        <div class="page"><textarea id="script" placeholder="Tempel script kamu di sini, atau seret file .docx / .txt ke jendela ini."></textarea></div>
+        <div class="statusbar"><span id="stats"></span><span><code># Judul bab</code> <code>[catatan]</code> <code>//</code> jeda</span><span id="resumeInfo"></span></div>
+      </section>
+
+      <section class="settings">
+        <div class="start">
+          <button class="cta" id="startBtn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-play"/></svg><span>Mulai dari awal</span></button>
+          <button class="cta2" id="resumeBtn" hidden>Lanjut dari posisi terakhir</button>
+        </div>
+        <div class="display"><div class="pv" id="pv"><div class="st" id="pvStage"><div class="mk" id="pvMarker"></div><div class="tx script" id="pvText"></div></div></div></div>
+
+        <div class="group-h">Bab &amp; penanda</div>
+        <div class="group"><div class="navlist" id="navList"></div></div>
+
+        <div class="group-h">Gerak</div>
+        <div class="group">
+          <label class="row"><span>Kecepatan</span><input type="range" data-k="speed" min="1" max="30" step="0.5"><output data-o="speed"></output></label>
+          <label class="row"><span>Hitung mundur</span><input type="range" data-k="countdown" min="0" max="10" step="1"><output data-o="countdown"></output></label>
+        </div>
+
+        <div class="group-h">Rotasi &amp; mirror</div>
+        <div class="group">
+          <label class="row"><span>Rotasi</span><input type="range" data-k="rotation" min="0" max="359" step="1"><output data-o="rotation"></output></label>
+          <div class="segrow"><div class="seg btns" id="rotBtns"><button data-rot="0">0°</button><button data-rot="90">90°</button><button data-rot="180">180°</button><button data-rot="270">270°</button></div></div>
+          <label class="chk"><input type="checkbox" data-k="mirrorX"> Mirror kiri–kanan</label>
+          <label class="chk"><input type="checkbox" data-k="mirrorY"> Mirror atas–bawah</label>
+        </div>
+
+        <div class="group-h">Tampilan</div>
+        <div class="group">
+          <label class="row"><span>Ukuran huruf</span><input type="range" data-k="fontSize" min="24" max="200" step="2"><output data-o="fontSize"></output></label>
+          <label class="row"><span>Jarak baris</span><input type="range" data-k="lineHeight" min="1" max="2.5" step="0.05"><output data-o="lineHeight"></output></label>
+          <label class="row"><span>Lebar teks</span><input type="range" data-k="width" min="30" max="100" step="1"><output data-o="width"></output></label>
+          <label class="row"><span>Garis baca</span><input type="range" data-k="marker" min="10" max="80" step="1"><output data-o="marker"></output></label>
+          <label class="row" title="Baris di garis baca tetap terang; baris lain diredupkan sebanyak ini"><span>Redupkan baris lain</span><input type="range" data-k="dim" min="0" max="70" step="5"><output data-o="dim"></output></label>
+          <label class="crow"><span>Warna teks</span><input type="color" data-k="fg"></label>
+          <label class="crow"><span>Warna latar</span><input type="color" data-k="bg"></label>
+          <label class="crow"><span>Perataan</span><select data-k="align"><option value="center">Tengah</option><option value="left">Kiri</option></select></label>
+          <label class="chk"><input type="checkbox" data-k="bold"> Huruf tebal</label>
+          <label class="chk"><input type="checkbox" data-k="showMarker"> Tampilkan garis baca</label>
+          <label class="chk"><input type="checkbox" data-k="fullscreen"> Layar penuh saat mulai</label>
+        </div>
+
+        <div class="group-h">Ikuti suara</div>
+        <div class="group">
+          <label class="chk"><input type="checkbox" data-k="voice"> Teks mengikuti ucapan</label>
+          <label class="crow"><span>Bahasa</span><select data-k="lang"><option value="id-ID">Indonesia</option><option value="en-US">English (US)</option><option value="en-GB">English (UK)</option></select></label>
+          <label class="row" title="Kalau tidak ada ucapan yang cocok selama sekian detik, teks berjalan pelan sendiri (berhenti di tanda //). 0 = mati."><span>Jalan pelan</span><input type="range" data-k="crawl" min="0" max="10" step="1"><output data-o="crawl"></output></label>
+        </div>
+        <div class="group-f">Teks bergeser per kata saat kamu membaca. Jalan pelan: kalau tak ada ucapan yang cocok selama sekian detik, teks maju perlahan dan berhenti di tanda //. Butuh Chrome atau Edge, mikrofon, dan internet.</div>
+
+        <div class="group-h">Pintasan keyboard</div>
+        <div class="group shortcuts">
+<div class="kb"><span>Jeda / lanjut</span><span><kbd>Spasi</kbd></span></div>
+<div class="kb"><span>Kecepatan</span><span><kbd>↑</kbd><kbd>↓</kbd></span></div>
+<div class="kb"><span>Mundur / maju 1 baris</span><span><kbd>←</kbd><kbd>→</kbd></span></div>
+<div class="kb"><span>Setengah layar</span><span><kbd>PgUp</kbd><kbd>PgDn</kbd></span></div>
+<div class="kb"><span>Pasang / lepas penanda</span><span><kbd>B</kbd></span></div>
+<div class="kb"><span>Lompat ke penanda</span><span><kbd>1–9</kbd></span></div>
+<div class="kb"><span>Bab berikut / sebelumnya</span><span><kbd>N</kbd><kbd>P</kbd></span></div>
+<div class="kb"><span>Daftar bab & penanda</span><span><kbd>D</kbd></span></div>
+<div class="kb"><span>Ukuran huruf</span><span><kbd>+</kbd><kbd>−</kbd></span></div>
+<div class="kb"><span>Putar 90°</span><span><kbd>R</kbd></span></div>
+<div class="kb"><span>Mirror kiri–kanan / atas–bawah</span><span><kbd>M</kbd><kbd>F</kbd></span></div>
+<div class="kb"><span>Ikuti suara</span><span><kbd>V</kbd></span></div>
+<div class="kb"><span>Ke awal</span><span><kbd>Home</kbd></span></div>
+<div class="kb"><span>Keluar</span><span><kbd>Q</kbd><kbd>Esc</kbd></span></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div id="prompter" hidden>
+  <div id="pbar"></div>
+  <div id="stage"><div id="marker"></div><div id="ptext" class="script"></div><div id="cd"></div></div>
+  <div id="nav" hidden><div class="navhead">Bab &amp; penanda <button id="navClose" class="ibtn" title="Tutup"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg></button></div><div id="navItems"></div></div>
+  <div id="hud">
+    <button id="hPlay" class="play" title="Jalan / jeda (Spasi)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-play"/></svg></button>
+    <div class="spd"><button id="hSlow" class="ibtn" title="Lebih lambat (↓)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-minus"/></svg></button><span class="val" id="hSpeed"></span><button id="hFast" class="ibtn" title="Lebih cepat (↑)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+    <span class="sep"></span>
+    <button id="hRot" class="ibtn" title="Putar 90° (R)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-rotate"/></svg></button>
+    <button id="hMir" class="ibtn" title="Mirror kiri–kanan (M)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mirror"/></svg></button>
+    <button id="hVoice" class="ibtn" title="Ikuti suara (V)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mic"/></svg></button>
+    <button id="hMark" class="ibtn" title="Tandai baris (B)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bookmark"/></svg></button>
+    <button id="hNav" class="ibtn" title="Bab &amp; penanda (D)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-list"/></svg></button>
+    <span class="sep"></span>
+    <span class="time" id="hTime"></span>
+    <button id="hExit" class="ibtn" title="Keluar (Q / Esc)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg></button>
+  </div>
+</div>
+<div id="drop" hidden><div class="dz"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-docplus"/></svg>Lepaskan untuk mengimpor<small>.docx atau .txt — tiap file jadi project baru</small></div></div>
+<div id="toast" hidden></div>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const LS_KEY = 'teleprompter.projects.v1', LS_CUR = 'teleprompter.current.v1';
+const TRASH_DAYS = 30, DAY = 864e5;
+const DEF = {speed:6, countdown:3, rotation:0, mirrorX:false, mirrorY:false, fontSize:64, lineHeight:1.5,
+  width:80, marker:35, dim:30, fg:'#ffffff', bg:'#000000', align:'center', bold:false, showMarker:true,
+  fullscreen:true, voice:false, lang:'id-ID', crawl:4};
+const SAMPLE = `# Pembuka
+Selamat datang di teleprompter.
+Tempel script kamu di kotak ini, lalu tekan "Mulai". [senyum ke kamera]
+Teks akan berjalan dari bawah ke atas seperti credit title, dan kamu cukup membaca baris yang ada di garis merah.
+//
+# Penanda di dalam script
+Tanda pagar dan spasi di awal baris membuat judul bab. Daftar bab muncul di panel kanan dan di tombol Bab saat berjalan.
+Teks di dalam kurung siku tampil kecil sebagai catatan dan tidak perlu dibaca. [tarik napas]
+Dua garis miring yang berdiri sendiri membuat prompter berhenti. // Tekan spasi untuk lanjut.
+# Penutup
+Tekan B untuk menandai baris, lalu angka satu sampai sembilan untuk melompat ke tanda itu.
+Semua perubahan tersimpan otomatis.`;
+
+// ---------- data ----------
+let projects = [];
+try { projects = JSON.parse(localStorage.getItem(LS_KEY)) || []; } catch(e) { projects = []; }
+projects.forEach(fixProject);
+projects = projects.filter(p => !p.deleted || Date.now() - p.deleted < TRASH_DAYS * DAY);
+let cur = null, showTrash = false;
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const live = () => projects.filter(p => !p.deleted);
+const newest = () => live().sort((a, b) => b.updated - a.updated)[0];
+
+function fixProject(p){
+  p.settings = Object.assign({}, DEF, p.settings || {});
+  p.text = String(p.text || '').replace(/\r\n?/g, '\n');
+  p.bookmarks = Array.isArray(p.bookmarks) ? p.bookmarks : [];
+  if (p.lastOff === undefined) p.lastOff = null;
+  return p;
+}
+
+let saveT = null;
+function persist(){
+  clearTimeout(saveT); saveT = null;
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify(projects));
+    if (cur) localStorage.setItem(LS_CUR, cur.id);
+    $('#saved').textContent = 'Tersimpan ✓';
+  } catch(e) { $('#saved').textContent = 'Gagal simpan!'; toast('Gagal menyimpan: ' + e.message); }
+}
+function touch(){
+  if (!cur) return;
+  cur.updated = Date.now();
+  $('#saved').textContent = 'Menyimpan…';
+  clearTimeout(saveT); saveT = setTimeout(persist, 400);
+}
+window.addEventListener('beforeunload', () => { if (saveT) persist(); });
+
+function newProject(name, text, settings){
+  const p = fixProject({id:uid(), name:name || 'Project tanpa judul', text:text || '', created:Date.now(), updated:Date.now(),
+    lastPos:0, lastOff:null, bookmarks:[], settings:Object.assign({}, settings || {})});
+  projects.push(p); return p;
+}
+
+// ---------- parser penanda script ----------
+// # Judul bab  → bab;   [catatan] → catatan kecil;   //  → jeda otomatis
+function parseScript(text){
+  const out = []; let off = 0;
+  for (const line of text.split('\n')) {
+    const m = line.match(/^\s*#{1,3}\s+(.+)$/);
+    if (m) out.push({type:'chap', text:m[1].trim(), off});
+    else if (!line.trim()) out.push({type:'blank', off});
+    else {
+      const parts = []; let o = off;
+      for (const chunk of line.split(/(\[[^\]]*\]|\s+)/)) {
+        if (chunk) {
+          if (/^\s+$/.test(chunk)) parts.push({t:'sp'});
+          else if (chunk[0] === '[' && chunk.endsWith(']')) parts.push({t:'note', text:chunk.slice(1, -1).trim()});
+          else if (chunk === '//') parts.push({t:'pause'});
+          else parts.push({t:'w', text:chunk, off:o});
+        }
+        o += chunk.length;
+      }
+      out.push({type:'line', parts, off});
+    }
+    off += line.length + 1;
+  }
+  return out;
+}
+const norm = t => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
+
+function renderScript(container, lines, col){
+  container.innerHTML = '';
+  const frag = document.createDocumentFragment();
+  for (const L of lines) {
+    const p = document.createElement('p');
+    if (L.type === 'chap') { p.className = 'chap'; p.textContent = L.text; if (col) col.chaps.push({title:L.text, el:p, off:L.off}); }
+    else if (L.type === 'blank') p.innerHTML = '&nbsp;';
+    else for (const part of L.parts) {
+      if (part.t === 'sp') { p.appendChild(document.createTextNode(' ')); continue; }
+      const sp = document.createElement('span');
+      if (part.t === 'w') { sp.className = 'w'; sp.textContent = part.text; if (col) col.tokens.push({el:sp, off:part.off, n:norm(part.text)}); }
+      else if (part.t === 'note') { sp.className = 'note'; sp.textContent = part.text; }
+      else { sp.className = 'pz'; sp.textContent = 'jeda'; if (col) col.pauses.push(sp); }
+      p.appendChild(sp);
+    }
+    frag.appendChild(p);
+  }
+  container.appendChild(frag);
+}
+
+// ---------- daftar project & tempat sampah ----------
+const countWords = t => (t.match(/\S+/g) || []).length;
+function fmtDate(t){
+  const d = new Date(t), now = new Date();
+  return d.toDateString() === now.toDateString()
+    ? 'Hari ini ' + d.toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'})
+    : d.toLocaleDateString('id-ID', {day:'numeric', month:'short', year:'numeric'});
+}
+function li(cls, name, meta){
+  const el = document.createElement('li'); if (cls) el.className = cls;
+  const n = document.createElement('div'); n.className = 'n'; n.textContent = name;
+  const m = document.createElement('div'); m.className = 'm'; m.textContent = meta;
+  el.append(n, m); return el;
+}
+function smallBtn(label, cls, fn){
+  const b = document.createElement('button'); b.textContent = label; if (cls) b.className = cls;
+  b.onclick = e => { e.stopPropagation(); fn(); }; return b;
+}
+function renderList(){
+  const ul = $('#list'); ul.innerHTML = '';
+  const trash = projects.filter(p => p.deleted).sort((a, b) => b.deleted - a.deleted);
+  $('#trashBtn').innerHTML = showTrash ? '<span>Kembali ke project</span>' : `<span>Tempat sampah</span><em>${trash.length}</em>`;
+  $('#search').hidden = showTrash;
+  if (showTrash) {
+    if (!trash.length) { const e = document.createElement('li'); e.className = 'plain'; e.textContent = 'Tempat sampah kosong.'; ul.appendChild(e); return; }
+    const head = document.createElement('li'); head.className = 'plain';
+    head.appendChild(smallBtn('Kosongkan tempat sampah', 'danger', emptyTrash)); ul.appendChild(head);
+    trash.forEach(p => {
+      const left = Math.max(1, Math.ceil((p.deleted + TRASH_DAYS * DAY - Date.now()) / DAY));
+      const el = li('plain', p.name || 'Project tanpa judul', `Dihapus ${fmtDate(p.deleted)} · hilang permanen dalam ${left} hari`);
+      const acts = document.createElement('div'); acts.className = 'acts';
+      acts.append(smallBtn('Pulihkan', '', () => restore(p)), smallBtn('Hapus permanen', 'danger', () => destroy(p)));
+      el.appendChild(acts); ul.appendChild(el);
+    });
+    return;
+  }
+  const q = $('#search').value.trim().toLowerCase();
+  live().sort((a, b) => b.updated - a.updated)
+    .filter(p => !q || p.name.toLowerCase().includes(q) || p.text.toLowerCase().includes(q))
+    .forEach(p => {
+      const pct = p.lastPos > 0.02 && p.lastPos < 0.98 ? ` · berhenti di ${Math.round(p.lastPos * 100)}%` : '';
+      const el = li(cur && p.id === cur.id ? 'active' : '', p.name || 'Project tanpa judul', `${fmtDate(p.updated)} · ${countWords(p.text)} kata${pct}`);
+      el.onclick = () => openProject(p.id);
+      ul.appendChild(el);
+    });
+  if (!ul.children.length) { const e = document.createElement('li'); e.className = 'plain'; e.textContent = 'Tidak ada project yang cocok.'; ul.appendChild(e); }
+}
+$('#trashBtn').onclick = () => { showTrash = !showTrash; renderList(); };
+function restore(p){
+  delete p.deleted; p.updated = Date.now(); persist();
+  showTrash = false; openProject(p.id); toast(`"${p.name}" dipulihkan.`);
+}
+function destroy(p){
+  if (!confirm(`Hapus permanen "${p.name}"? Project ini tidak bisa dikembalikan lagi.`)) return;
+  projects = projects.filter(x => x !== p); persist(); renderList();
+}
+function emptyTrash(){
+  const n = projects.filter(p => p.deleted).length;
+  if (!confirm(`Hapus permanen ${n} project di tempat sampah? Tidak bisa dikembalikan lagi.`)) return;
+  projects = projects.filter(p => !p.deleted); persist(); renderList();
+}
+
+function openProject(id){
+  if (saveT) persist();
+  cur = live().find(p => p.id === id) || newest();
+  localStorage.setItem(LS_CUR, cur.id);
+  resolveBookmarks(cur);
+  $('#title').value = cur.name;
+  $('#script').value = cur.text;
+  $('#saved').textContent = 'Tersimpan ✓';
+  syncControls(); updateStats(); updatePreview(); renderList(); renderNavList();
+}
+
+// ---------- editor ----------
+function updateStats(){
+  const lines = parseScript(cur.text);
+  let w = 0, pz = 0, ch = 0;
+  lines.forEach(L => { if (L.type === 'chap') ch++; else if (L.type === 'line') L.parts.forEach(x => { if (x.t === 'w') w++; else if (x.t === 'pause') pz++; }); });
+  const sec = Math.round(w / 130 * 60);
+  $('#stats').textContent = `${w} kata dibaca · ${ch} bab · ${pz} jeda · ±${Math.floor(sec / 60)} mnt ${sec % 60} dtk (130 kata/menit)`;
+  const has = cur.lastPos > 0.02 && cur.lastPos < 0.98;
+  $('#resumeBtn').hidden = !has;
+  $('#resumeBtn').textContent = `Lanjut dari ${Math.round(cur.lastPos * 100)}%`;
+  $('#resumeInfo').textContent = has ? `Terakhir berhenti di ${Math.round(cur.lastPos * 100)}%` : '';
+}
+$('#title').addEventListener('input', e => { cur.name = e.target.value; touch(); renderList(); });
+$('#script').addEventListener('input', e => {
+  cur.text = e.target.value.replace(/\r/g, ''); touch(); updateStats(); updatePreview(); afterTextSoon();
+});
+let textT; function afterTextSoon(){ clearTimeout(textT); textT = setTimeout(() => { resolveBookmarks(cur); renderList(); renderNavList(); }, 600); }
+$('#search').addEventListener('input', renderList);
+
+$('#newBtn').onclick = () => {
+  const p = newProject('Project ' + (live().length + 1), '', cur ? cur.settings : null);
+  showTrash = false; persist(); openProject(p.id); $('#title').select(); $('#title').focus();
+};
+$('#dupBtn').onclick = () => {
+  const p = newProject(cur.name + ' (salinan)', cur.text, cur.settings);
+  p.bookmarks = cur.bookmarks.map(b => Object.assign({}, b));
+  persist(); openProject(p.id);
+};
+$('#delBtn').onclick = () => {
+  const p = cur; p.deleted = Date.now();
+  if (!live().length) newProject('Project 1', '');
+  persist(); openProject(newest().id);
+  toast(`"${p.name}" dipindahkan ke tempat sampah.`, 'Urungkan', () => restore(p));
+};
+
+function download(name, obj){
+  const blob = new Blob([JSON.stringify(obj, null, 2)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+const safeName = s => (s || 'project').replace(/[\\/:*?"<>|]+/g, '').trim().slice(0, 60) || 'project';
+$('#exportBtn').onclick = () => { persist(); download(`Teleprompter - ${safeName(cur.name)}.json`, {app:'teleprompter', version:2, projects:[cur]}); };
+$('#exportAllBtn').onclick = () => {
+  persist(); download(`Teleprompter - cadangan ${new Date().toISOString().slice(0, 10)}.json`, {app:'teleprompter', version:2, projects});
+};
+
+// ---------- impor: cadangan .json, naskah .docx / .txt ----------
+async function importBackup(f){
+  const data = JSON.parse(await f.text());
+  const list = Array.isArray(data) ? data : data.projects;
+  if (!Array.isArray(list)) throw new Error('format file cadangan tidak dikenali');
+  let n = 0, last = null;
+  list.forEach(src => {
+    if (!src || typeof src.text !== 'string') return;
+    const p = fixProject(Object.assign({}, src, {id:src.id || uid(), name:String(src.name || 'Project impor'),
+      created:src.created || Date.now(), updated:src.updated || Date.now(), lastPos:+src.lastPos || 0}));
+    const i = projects.findIndex(x => x.id === p.id);
+    if (i >= 0) projects[i] = p; else projects.push(p);
+    n++; if (!p.deleted) last = p;
+  });
+  return {n, last};
+}
+
+// Membaca word/document.xml dari .docx (file .docx = arsip ZIP) tanpa pustaka luar.
+async function unzipEntry(buf, wanted){
+  const dv = new DataView(buf), u8 = new Uint8Array(buf), dec = new TextDecoder();
+  let e = -1;
+  for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
+  if (e < 0) throw new Error('bukan file .docx yang valid');
+  const count = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true);
+  for (let k = 0; k < count; k++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) break;
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
+    const nlen = dv.getUint16(p + 28, true), xlen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true), lho = dv.getUint32(p + 42, true);
+    const name = dec.decode(u8.subarray(p + 46, p + 46 + nlen));
+    if (name === wanted) {
+      const start = lho + 30 + dv.getUint16(lho + 26, true) + dv.getUint16(lho + 28, true);
+      const data = u8.subarray(start, start + csize);
+      if (method === 0) return dec.decode(data);
+      if (method === 8) return await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+      throw new Error('jenis kompresi tidak didukung');
+    }
+    p += 46 + nlen + xlen + clen;
+  }
+  throw new Error('isi dokumen tidak ditemukan');
+}
+async function docxToText(buf){
+  const xml = await unzipEntry(buf, 'word/document.xml');
+  const doc = new DOMParser().parseFromString(xml, 'application/xml');
+  const body = doc.getElementsByTagName('w:body')[0];
+  if (!body) throw new Error('isi dokumen tidak terbaca');
+  const out = [];
+  for (const p of body.getElementsByTagName('w:p')) {
+    let skip = false;
+    for (let a = p.parentNode; a && a !== body; a = a.parentNode) if (a.nodeName === 'mc:Fallback') { skip = true; break; }
+    if (skip) continue;
+    let txt = '';
+    const walk = node => {
+      for (const c of node.childNodes) {
+        if (c.nodeType !== 1) continue;
+        const nm = c.nodeName;
+        if (nm === 'w:p' || nm === 'mc:Fallback' || nm === 'w:delText' || nm === 'w:instrText' || nm === 'w:pPr') continue;
+        if (nm === 'w:t') txt += c.textContent;
+        else if (nm === 'w:tab') txt += ' ';
+        else if (nm === 'w:br' || nm === 'w:cr') txt += '\n';
+        else walk(c);
+      }
+    };
+    walk(p);
+    const ps = p.getElementsByTagName('w:pStyle')[0], style = ps ? (ps.getAttribute('w:val') || '') : '';
+    if (/^(heading|judul|title)\s*\d*$/i.test(style) && txt.trim()) txt = '# ' + txt.trim();
+    out.push(txt);
+  }
+  return out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+async function importFiles(files){
+  const made = [], errs = []; let restored = null, restoredN = 0;
+  for (const f of files) {
+    const ext = (f.name.split('.').pop() || '').toLowerCase(), base = f.name.replace(/\.[^.]+$/, '');
+    try {
+      if (ext === 'json') { const r = await importBackup(f); restoredN += r.n; restored = r.last || restored; continue; }
+      let text;
+      if (ext === 'docx') text = await docxToText(await f.arrayBuffer());
+      else if (ext === 'txt' || ext === 'md' || ext === 'text') text = (await f.text()).replace(/^﻿/, '');
+      else if (ext === 'doc') throw new Error('format .doc lama belum didukung — simpan ulang sebagai .docx di Word');
+      else throw new Error('format tidak didukung (pakai .docx atau .txt)');
+      text = text.replace(/\r\n?/g, '\n');
+      if (!text.trim()) throw new Error('tidak ada teks di dalamnya');
+      made.push(newProject(base, text, cur ? cur.settings : null));
+    } catch(e) { errs.push(`${f.name}: ${e.message}`); }
+  }
+  if (made.length || restoredN) {
+    persist(); showTrash = false;
+    openProject((made[made.length - 1] || restored || newest()).id);
+  }
+  const msg = [];
+  if (made.length) msg.push(made.length === 1 ? `"${made[0].name}" diimpor sebagai project baru.` : `${made.length} naskah diimpor sebagai project baru.`);
+  if (restoredN) msg.push(`${restoredN} project dimuat dari cadangan.`);
+  if (errs.length) msg.push('Gagal: ' + errs.join(' · '));
+  if (msg.length) toast(msg.join(' '), null, null, errs.length ? 8000 : 4000);
+}
+$('#importScript').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; importFiles(f); });
+$('#importFile').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; importFiles(f); });
+const hasFiles = e => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+let dragN = 0;
+window.addEventListener('dragenter', e => { if (P.open || !hasFiles(e)) return; e.preventDefault(); dragN++; $('#drop').hidden = false; });
+window.addEventListener('dragover', e => { if (hasFiles(e)) e.preventDefault(); });
+window.addEventListener('dragleave', () => { if (--dragN <= 0) { dragN = 0; $('#drop').hidden = true; } });
+window.addEventListener('drop', e => {
+  if (!hasFiles(e)) return;
+  e.preventDefault(); dragN = 0; $('#drop').hidden = true;
+  if (!P.open) importFiles([...e.dataTransfer.files]);
+});
+
+// ---------- pengaturan ----------
+const FMT = {speed:v => v.toFixed(1), countdown:v => v + ' dtk', rotation:v => v + '°', fontSize:v => v + 'px',
+  lineHeight:v => v.toFixed(2), width:v => v + '%', marker:v => v + '%', dim:v => v + '%', crawl:v => v ? v + ' dtk' : 'mati'};
+function syncControls(){
+  const s = cur.settings;
+  document.querySelectorAll('[data-k]').forEach(el => {
+    const v = s[el.dataset.k];
+    if (el.type === 'checkbox') el.checked = !!v; else el.value = v;
+  });
+  syncOutputs();
+}
+function syncOutputs(){
+  const s = cur.settings;
+  document.querySelectorAll('input[type=range]').forEach(r => r.style.setProperty('--p', ((r.value - r.min) / (r.max - r.min) * 100) + '%'));
+  document.querySelectorAll('[data-o]').forEach(o => { const k = o.dataset.o; o.textContent = FMT[k] ? FMT[k](s[k]) : s[k]; });
+  document.querySelectorAll('[data-rot]').forEach(b => b.classList.toggle('on', +b.dataset.rot === s.rotation));
+}
+document.querySelectorAll('[data-k]').forEach(el => {
+  el.addEventListener('input', () => {
+    const k = el.dataset.k;
+    cur.settings[k] = el.type === 'checkbox' ? el.checked : el.type === 'range' ? parseFloat(el.value) : el.value;
+    touch(); syncOutputs(); updatePreview();
+  });
+});
+document.querySelectorAll('[data-rot]').forEach(b => b.onclick = () => {
+  cur.settings.rotation = +b.dataset.rot; touch(); syncControls(); updatePreview();
+});
+
+// Ukuran "panggung" yang diputar supaya tetap muat di layar.
+function fitStage(W, H, deg){
+  const r = deg * Math.PI / 180, c = Math.abs(Math.cos(r)), sn = Math.abs(Math.sin(r));
+  const [w, h] = sn > c ? [H, W] : [W, H];
+  const bw = w * c + h * sn, bh = w * sn + h * c;
+  return {w, h, sc:Math.min(W / bw, H / bh)};
+}
+function stageTransform(s, sc){
+  return `translate(-50%,-50%) rotate(${s.rotation}deg) scale(${sc}) scale(${s.mirrorX ? -1 : 1},${s.mirrorY ? -1 : 1})`;
+}
+function applyTextStyle(el, s, scale){
+  el.style.fontSize = (s.fontSize * scale) + 'px';
+  el.style.lineHeight = s.lineHeight;
+  el.style.color = s.fg;
+  el.style.textAlign = s.align;
+  el.style.fontWeight = s.bold ? '700' : '500';
+  el.style.width = s.width + '%';
+  el.style.left = ((100 - s.width) / 2) + '%';
+}
+
+// ---------- pratinjau ----------
+function updatePreview(){
+  const s = cur.settings, pv = $('#pv');
+  const SW = screen.width || 1920, SH = screen.height || 1080;
+  pv.style.aspectRatio = `${SW} / ${SH}`;
+  pv.style.background = s.bg;
+  const W = pv.clientWidth, H = W * SH / SW, k = W / SW;
+  const L = fitStage(W, H, s.rotation);
+  const st = $('#pvStage'), tx = $('#pvText'), mk = $('#pvMarker');
+  st.style.width = L.w + 'px'; st.style.height = L.h + 'px';
+  st.style.transform = stageTransform(s, L.sc);
+  applyTextStyle(tx, s, k);
+  const src = cur.text.trim() ? cur.text.split('\n').slice(0, 14).join('\n') : 'Script kamu akan tampil di sini.';
+  renderScript(tx, parseScript(src));
+  const lh = s.fontSize * k * s.lineHeight, fp = tx.firstElementChild;
+  const y0 = fp ? fp.offsetTop + Math.min(fp.offsetHeight, lh) / 2 : lh / 2;
+  mk.style.top = (L.h * s.marker / 100) + 'px';
+  mk.style.display = s.showMarker ? '' : 'none';
+  tx.style.transform = `translateY(${L.h * s.marker / 100 - y0}px)`;
+}
+window.addEventListener('resize', () => { if (cur) updatePreview(); });
+
+// ---------- penanda posisi (bookmark) ----------
+function resolveBookmarks(p){
+  // Kalau script diedit, cari ulang potongan teks penanda supaya penanda tetap di kalimat yang sama.
+  p.bookmarks.forEach(b => {
+    if (!b.snip || p.text.substr(b.off, b.snip.length) === b.snip) return;
+    let best = -1, i = p.text.indexOf(b.snip);
+    while (i >= 0) { if (best < 0 || Math.abs(i - b.off) < Math.abs(best - b.off)) best = i; i = p.text.indexOf(b.snip, i + 1); }
+    if (best >= 0) b.off = best; else b.off = Math.min(b.off, Math.max(0, p.text.length - 1));
+  });
+  p.bookmarks.sort((a, b) => a.off - b.off);
+}
+function removeBookmark(b){ cur.bookmarks = cur.bookmarks.filter(x => x !== b); touch(); renderNavList(); if (P.open) { applyBookmarks(); renderNav(); } }
+
+function navItem(container, label, title, go, del){
+  const it = document.createElement('div'); it.className = 'it';
+  const b = document.createElement('button'); b.className = 'go'; b.title = title;
+  const s = document.createElement('span'); s.textContent = label; b.appendChild(s); b.onclick = go;
+  it.appendChild(b);
+  if (del) { const x = document.createElement('button'); x.className = 'x'; x.textContent = '✕'; x.title = 'Hapus penanda'; x.onclick = del; it.appendChild(x); }
+  container.appendChild(it);
+}
+function renderNavList(){
+  const box = $('#navList'); box.innerHTML = '';
+  const chaps = parseScript(cur.text).filter(L => L.type === 'chap');
+  chaps.forEach(c => navItem(box, c.text, 'Mulai prompter dari bab ini', () => openPrompter({kind:'off', off:c.off})));
+  cur.bookmarks.forEach((b, i) => navItem(box, `Penanda ${i + 1} · ${b.label}`, 'Mulai prompter dari penanda ini', () => openPrompter({kind:'off', off:b.off}), () => removeBookmark(b)));
+  if (!chaps.length && !cur.bookmarks.length) {
+    const e = document.createElement('div'); e.className = 'empty';
+    e.textContent = 'Belum ada. Tulis "# Judul bab" di script, atau tekan B saat prompter berjalan untuk menandai baris.';
+    box.appendChild(e);
+  }
+}
+
+// ---------- prompter ----------
+const prompter = $('#prompter'), stage = $('#stage'), ptext = $('#ptext'), markerEl = $('#marker'), cdEl = $('#cd'), navEl = $('#nav');
+const P = {open:false, playing:false, pos:0, vel:0, target:0, pos0:0, posEnd:1, h:0, m:.35, lh:0, last:0, elapsed:0, raf:0,
+  tokens:[], words:[], wTok:[], lines:[], tokLine:[], chaps:[], pauseEls:[], stops:[], curLine:-1,
+  vi:-1, readTo:-1, cd:null, anim:null, rec:null, voiceOn:false, lastMatch:0, wakeT:0, lastHud:0, drawn:NaN};
+const clampPos = v => Math.max(0, Math.min(P.posEnd, v));
+const pxPerSec = () => cur.settings.speed * cur.settings.fontSize * 0.08;
+const fmtT = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const progress = () => Math.max(0, Math.min(1, (P.pos - P.pos0) / Math.max(1, P.posEnd - P.pos0)));
+
+function buildText(){
+  const col = {tokens:[], chaps:[], pauses:[]};
+  renderScript(ptext, parseScript(cur.text), col);
+  P.tokens = col.tokens; P.chaps = col.chaps; P.pauseEls = col.pauses;
+  P.words = []; P.wTok = [];
+  P.tokens.forEach((t, i) => { if (t.n) { P.words.push(t.n); P.wTok.push(i); } });
+}
+
+// Kelompokkan kata per baris tampilan (untuk sorot baris & gerak per kata).
+function measureLines(){
+  const T = P.tokens; P.lines = []; P.tokLine = new Array(T.length);
+  let lastTop = -1e9, L = null;
+  for (let i = 0; i < T.length; i++) {
+    const el = T[i].el, top = el.offsetTop, left = el.offsetLeft, w = el.offsetWidth;
+    if (Math.abs(top - lastTop) > 2) { L = {c:top + el.offsetHeight / 2, a:i, b:i, left:1e9, right:-1e9}; P.lines.push(L); lastTop = top; }
+    L.b = i; L.left = Math.min(L.left, left); L.right = Math.max(L.right, left + w);
+    T[i].x1 = left + w; P.tokLine[i] = P.lines.length - 1;
+  }
+  P.lines.forEach((L, k) => L.next = k + 1 < P.lines.length ? P.lines[k + 1].c : L.c + P.lh);
+}
+function lineAt(y){
+  const Ls = P.lines; if (!Ls.length) return -1;
+  let lo = 0, hi = Ls.length - 1;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (Ls[mid].c < y) lo = mid + 1; else hi = mid; }
+  if (lo > 0 && Math.abs(Ls[lo - 1].c - y) <= Math.abs(Ls[lo].c - y)) lo--;
+  return lo;
+}
+function tokenAtOff(off){
+  let lo = 0, hi = P.tokens.length - 1, ans = hi;
+  while (lo <= hi) { const mid = (lo + hi) >> 1; if (P.tokens[mid].off >= off) { ans = mid; hi = mid - 1; } else lo = mid + 1; }
+  return ans;
+}
+function posFromOff(off){ return P.tokens.length ? clampPos(P.lines[P.tokLine[tokenAtOff(off)]].c - P.h * P.m) : P.pos0; }
+function offAtReading(){ if (!P.lines.length) return null; return P.tokens[P.lines[lineAt(P.pos + P.h * P.m)].a].off; }
+// Posisi baca untuk kata ke-i: makin ke kanan kata di barisnya, makin dekat ke baris berikutnya.
+function wordY(ti){
+  const L = P.lines[P.tokLine[ti]];
+  const f = Math.max(0, Math.min(1, (P.tokens[ti].x1 - L.left) / Math.max(1, L.right - L.left)));
+  return L.c + (L.next - L.c) * f;
+}
+
+function layout(keep){
+  const s = cur.settings, keepOff = keep ? offAtReading() : null;
+  prompter.style.background = s.bg;
+  const W = prompter.clientWidth, H = prompter.clientHeight, L = fitStage(W, H, s.rotation);
+  stage.style.width = L.w + 'px'; stage.style.height = L.h + 'px';
+  stage.style.transform = stageTransform(s, L.sc);
+  applyTextStyle(ptext, s, 1);
+  ptext.style.setProperty('--dim', String(1 - s.dim / 100));
+  ptext.style.paddingTop = L.h + 'px'; ptext.style.paddingBottom = L.h + 'px';
+  cdEl.style.fontSize = Math.min(L.h * 0.4, 260) + 'px';
+  markerEl.style.display = s.showMarker ? '' : 'none';
+  P.m = s.marker / 100; P.h = L.h; P.lh = s.fontSize * s.lineHeight;
+  const rd = L.h * P.m;
+  markerEl.style.top = rd + 'px';
+  const content = ptext.offsetHeight - 2 * L.h, fp = ptext.firstElementChild;
+  P.pos0 = fp ? fp.offsetTop + Math.min(fp.offsetHeight, P.lh) / 2 - rd : L.h * (1 - P.m);
+  P.posEnd = Math.max(P.pos0, L.h + content - rd);
+  measureLines();
+  P.stops = P.pauseEls.map(el => ({pos:el.offsetTop + el.offsetHeight / 2 - rd, fired:false})).sort((a, b) => a.pos - b.pos);
+  // Lompat bab: baris pertama isi bab di garis baca, judul bab tepat di atasnya.
+  P.chaps.forEach(c => {
+    const i = tokenAtOff(c.off);
+    c.pos = P.tokens.length && P.tokens[i].off >= c.off ? posFromOff(c.off) : clampPos(c.el.offsetTop + c.el.offsetHeight / 2 - rd);
+  });
+  ptext.querySelectorAll('.w.cl').forEach(e => e.classList.remove('cl')); P.curLine = -1;
+  if (keepOff !== null) { P.pos = P.target = posFromOff(keepOff); P.vel = 0; resetStops(); if (s.voice) resyncVoice(); }
+  P.drawn = NaN; kick();
+}
+
+function resetStops(){ P.stops.forEach(st => st.fired = st.pos <= P.pos + 0.5); }
+const nextStop = x => P.stops.find(st => !st.fired && st.pos > x - 0.5);
+
+function openPrompter(start){
+  if (!cur.text.trim()) { toast('Script masih kosong. Tempel script dulu.'); return; }
+  if (saveT) persist();
+  resolveBookmarks(cur);
+  buildText();
+  prompter.hidden = false; navEl.hidden = true; P.open = true; document.body.style.overflow = 'hidden';
+  if (cur.settings.fullscreen && document.documentElement.requestFullscreen && !document.fullscreenElement)
+    document.documentElement.requestFullscreen().catch(() => {});
+  P.lines = []; P.playing = false; P.vel = 0; P.anim = null; P.cd = null; P.elapsed = 0; P.readTo = -1; P.vi = -1;
+  layout(false); applyBookmarks(); renderNav();
+  let startPos = P.pos0;
+  if (start.kind === 'resume') startPos = cur.lastOff != null ? posFromOff(cur.lastOff) : P.pos0 + cur.lastPos * (P.posEnd - P.pos0);
+  else if (start.kind === 'off') startPos = posFromOff(start.off);
+  P.target = startPos;
+  if (cur.settings.countdown > 0) {
+    // Dari awal: teks naik dari bawah layar sampai garis baca selama hitung mundur (gaya credit title).
+    const from = start.kind === 'begin' ? 0 : startPos;
+    P.pos = from;
+    P.cd = {t0:performance.now(), dur:cur.settings.countdown * 1000, from, to:startPos};
+  } else { P.pos = startPos; resetStops(); play(); }
+  P.drawn = NaN; updateHud(true); wake(); kick();
+}
+
+function closePrompter(){
+  if (!P.open) return;
+  stopVoice(); clearTimeout(P.wakeT);
+  P.open = false; P.playing = false; P.cd = null; P.anim = null;
+  cancelAnimationFrame(P.raf); P.raf = 0;
+  const pr = progress();
+  if (pr >= 0.98 || pr <= 0.005) { cur.lastPos = 0; cur.lastOff = null; }
+  else { cur.lastPos = pr; cur.lastOff = offAtReading(); }
+  touch(); persist();
+  prompter.hidden = true; document.body.style.overflow = '';
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  updateStats(); renderList(); renderNavList();
+}
+
+function play(){
+  if (P.cd) return;
+  const voice = cur.settings.voice;
+  if (!voice && P.pos >= P.posEnd - 1) { P.pos = P.target = P.pos0; P.elapsed = 0; clearRead(); P.drawn = NaN; }
+  resetStops(); P.playing = true;
+  if (voice) { P.target = P.pos; P.lastMatch = performance.now(); startVoice(); }
+  updateHud(true); kick();
+}
+function pause(){ P.playing = false; stopVoice(); clearTimeout(P.wakeT); updateHud(true); kick(); }
+function toggle(){
+  if (P.cd) { P.cd = null; cdEl.textContent = ''; P.pos = P.target; resetStops(); play(); return; }
+  P.playing ? pause() : play();
+}
+
+function kick(){ if (P.open && !P.raf) { P.last = performance.now(); P.raf = requestAnimationFrame(frame); } }
+function scheduleWake(ms){ clearTimeout(P.wakeT); P.wakeT = setTimeout(kick, ms); }
+
+// Satu langkah animasi. Loop berhenti total kalau tidak ada yang bergerak (hemat CPU saat jeda).
+function frame(t){
+  P.raf = 0;
+  const dt = Math.min(0.1, (t - P.last) / 1000); P.last = t;
+  const s = cur.settings; let active = false;
+  if (P.cd) {
+    const k = Math.min(1, (t - P.cd.t0) / P.cd.dur);
+    P.pos = P.cd.from + (P.cd.to - P.cd.from) * (1 - Math.pow(1 - k, 3));
+    const left = Math.ceil((1 - k) * P.cd.dur / 1000);
+    cdEl.textContent = left > 0 ? left : '';
+    active = true;
+    if (k >= 1) { P.cd = null; cdEl.textContent = ''; P.target = P.pos; resetStops(); play(); }
+  } else if (P.anim) {
+    const k = Math.min(1, (t - P.anim.t0) / P.anim.dur), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    P.pos = P.anim.from + (P.anim.to - P.anim.from) * e; active = true;
+    if (k >= 1) { P.anim = null; P.target = P.pos; P.vel = 0; resetStops(); if (s.voice) resyncVoice(); }
+  } else if (s.voice) {
+    if (P.playing) {
+      P.elapsed += dt;
+      if (s.crawl > 0 && t - P.lastMatch > s.crawl * 1000) {
+        const st = nextStop(P.target), lim = st ? st.pos : P.posEnd;
+        if (P.target < lim) { P.target = Math.min(lim, P.target + pxPerSec() * 0.4 * dt); active = true; }
+      }
+    }
+    const d = P.target - P.pos;
+    if (Math.abs(d) > 0.3) { P.pos += d * Math.min(1, dt * 3.5); active = true; } else P.pos = P.target;
+    if (P.playing && !active && s.crawl > 0) scheduleWake(Math.max(60, s.crawl * 1000 - (t - P.lastMatch) + 20));
+  } else {
+    // Percepatan halus: dari diam ke kecepatan penuh (dan sebaliknya) dalam ±0,5 detik.
+    const a = Math.max(pxPerSec(), 30) / 0.5;
+    let vt = P.playing ? pxPerSec() : 0;
+    if (P.playing) {
+      const st = nextStop(P.pos), sp = st ? st.pos : P.posEnd;
+      if (sp - P.pos < 0.5) {
+        P.pos = sp; P.vel = 0; P.playing = false; vt = 0;
+        if (st) { st.fired = true; toast('Jeda ( // ). Tekan Spasi untuk lanjut.'); }
+        else toast('Selesai. Tekan Spasi untuk mengulang dari awal, Q atau Esc untuk keluar.');
+        updateHud(true);
+      } else vt = Math.min(vt, Math.sqrt(2 * a * (sp - P.pos)));
+    }
+    if (P.playing || P.vel > 0) {
+      P.vel = P.vel < vt ? Math.min(vt, P.vel + a * dt) : Math.max(vt, P.vel - a * dt);
+      P.pos = Math.min(P.posEnd, P.pos + P.vel * dt);
+      if (P.playing) P.elapsed += dt;
+      active = P.playing || P.vel > 0;
+    }
+  }
+  if (P.pos !== P.drawn) {
+    ptext.style.transform = `translateY(${-P.pos}px)`;
+    $('#pbar').style.width = (progress() * 100) + '%';
+    P.drawn = P.pos;
+    const ry = P.pos + P.h * P.m;
+    let k = lineAt(ry);
+    if (s.voice && P.wTok.length) {
+      // Mode suara: sorot baris kata berikutnya yang akan diucapkan (selama baris itu dekat garis baca).
+      const vk = P.tokLine[P.wTok[Math.min(P.vi + 1, P.wTok.length - 1)]];
+      if (P.lines[vk] && Math.abs(P.lines[vk].c - ry) < P.lh * 1.2) k = vk;
+    }
+    if (k !== P.curLine) setCurLine(k);
+  }
+  if (t - P.lastHud > 250) { updateHud(false); P.lastHud = t; }
+  if (active || P.cd || P.anim) P.raf = requestAnimationFrame(frame);
+  else updateHud(false);
+}
+
+function setCurLine(k){
+  const o = P.lines[P.curLine], n = P.lines[k];
+  if (o) for (let i = o.a; i <= o.b; i++) P.tokens[i].el.classList.remove('cl');
+  if (n) for (let i = n.a; i <= n.b; i++) P.tokens[i].el.classList.add('cl');
+  P.curLine = k;
+}
+
+function updateHud(full){
+  const s = cur.settings;
+  if (full) {
+    $('#hPlay').innerHTML = P.playing ? '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pause"/></svg>' : '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-play"/></svg>';
+    $('#hSpeed').textContent = s.voice ? 'suara' : s.speed.toFixed(1);
+    $('#hVoice').classList.toggle('on', !!s.voice);
+    $('#hMir').classList.toggle('on', !!s.mirrorX);
+  }
+  const remain = s.voice ? null : (P.posEnd - P.pos) / pxPerSec();
+  $('#hTime').textContent = `${Math.round(progress() * 100)}% · ${fmtT(P.elapsed)}` + (remain !== null ? ` · sisa ±${fmtT(remain)}` : '');
+}
+
+function nudge(dy){
+  if (P.cd || P.anim) return;
+  P.pos = clampPos(P.pos + dy); P.target = P.pos;
+  if (!P.playing) P.vel = 0;
+  resetStops(); if (cur.settings.voice) resyncVoice();
+  kick();
+}
+function jumpTo(pos){
+  if (P.cd) { P.cd = null; cdEl.textContent = ''; }
+  P.anim = {from:P.pos, to:clampPos(pos), t0:performance.now(), dur:600}; P.vel = 0;
+  if (cur.settings.voice) P.lastMatch = performance.now();
+  kick();
+}
+function changeSetting(k, v){ cur.settings[k] = v; touch(); syncControls(); updatePreview(); }
+
+// ---------- penanda & bab di prompter ----------
+function applyBookmarks(){
+  ptext.querySelectorAll('.w.bm').forEach(e => e.classList.remove('bm'));
+  if (P.tokens.length) cur.bookmarks.forEach(b => P.tokens[tokenAtOff(b.off)].el.classList.add('bm'));
+}
+function toggleBookmark(){
+  if (!P.lines.length) return;
+  const L = P.lines[lineAt(P.pos + P.h * P.m)], a = P.tokens[L.a].off, z = P.tokens[L.b].off;
+  const i = cur.bookmarks.findIndex(b => b.off >= a && b.off <= z);
+  if (i >= 0) { cur.bookmarks.splice(i, 1); toast('Penanda di baris ini dihapus.'); }
+  else {
+    const label = P.tokens.slice(L.a, Math.min(L.b + 1, L.a + 7)).map(t => t.el.textContent).join(' ');
+    const b = {off:a, snip:cur.text.substr(a, 40), label};
+    cur.bookmarks.push(b); cur.bookmarks.sort((x, y) => x.off - y.off);
+    const n = cur.bookmarks.indexOf(b) + 1;
+    toast(n <= 9 ? `Penanda ${n} dipasang. Tekan ${n} untuk melompat ke sini.` : `Penanda ${n} dipasang (lompat lewat daftar ☰).`);
+  }
+  touch(); applyBookmarks(); renderNav();
+}
+function gotoBookmark(n){
+  const b = cur.bookmarks[n - 1];
+  if (!b) { toast(`Belum ada penanda ${n}. Tekan B untuk menandai baris.`); return; }
+  jumpTo(posFromOff(b.off));
+}
+function gotoChapter(dir){
+  if (!P.chaps.length) { toast('Script ini belum punya bab. Tulis "# Judul bab" di awal baris.'); return; }
+  const c = dir > 0 ? P.chaps.find(c => c.pos > P.pos + 5) : [...P.chaps].reverse().find(c => c.pos < P.pos - 5);
+  if (c) jumpTo(c.pos); else toast(dir > 0 ? 'Sudah di bab terakhir.' : 'Sudah di bab pertama.');
+}
+function renderNav(){
+  const box = $('#navItems'); box.innerHTML = '';
+  const add = (label, fn) => { const b = document.createElement('button'); b.className = 'go'; b.textContent = label; b.onclick = () => { fn(); wake(); }; box.appendChild(b); };
+  const h = t => { const e = document.createElement('h4'); e.textContent = t; box.appendChild(e); };
+  h('Bab');
+  if (P.chaps.length) P.chaps.forEach(c => add(c.title, () => jumpTo(c.pos)));
+  else { const e = document.createElement('div'); e.className = 'hint'; e.textContent = 'Belum ada bab.'; box.appendChild(e); }
+  h('Penanda');
+  if (cur.bookmarks.length) cur.bookmarks.forEach((b, i) => add(`Penanda ${i + 1} · ${b.label}`, () => jumpTo(posFromOff(b.off))));
+  else { const e = document.createElement('div'); e.className = 'hint'; e.textContent = 'Tekan B untuk menandai baris yang sedang dibaca.'; box.appendChild(e); }
+}
+function toggleNav(){ navEl.hidden = !navEl.hidden; }
+
+// ---------- ikuti suara ----------
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function lev(a, b){
+  if (Math.abs(a.length - b.length) > 2) return 9;
+  const d = Array.from({length:b.length + 1}, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    let prev = d[0]; d[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const tmp = d[j];
+      d[j] = Math.min(d[j] + 1, d[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = tmp;
+    }
+  }
+  return d[b.length];
+}
+function similar(a, b){
+  if (a === b) return true;
+  if (a.length < 3 || b.length < 3) return false;
+  return lev(a, b) <= (Math.max(a.length, b.length) >= 6 ? 2 : 1);
+}
+function nearestWord(){
+  const y = P.pos + P.h * P.m + 1;
+  let i = 0; while (i < P.wTok.length && wordY(P.wTok[i]) <= y) i++;
+  return i - 1;
+}
+function markRead(to){
+  const el = i => P.tokens[P.wTok[i]].el;
+  if (to > P.readTo) for (let i = P.readTo + 1; i <= to; i++) el(i).classList.add('read');
+  else for (let i = to + 1; i <= P.readTo; i++) el(i).classList.remove('read');
+  P.readTo = to;
+}
+function clearRead(){ P.tokens.forEach(t => t.el.classList.remove('read')); P.readTo = -1; P.vi = P.lines.length ? nearestWord() : -1; }
+function resyncVoice(){ if (!P.wTok.length) return; P.vi = nearestWord(); markRead(P.vi); }
+
+function handleHeard(txt){
+  const tail = txt.split(/\s+/).map(norm).filter(Boolean).slice(-6);
+  if (!tail.length || !P.words.length) return;
+  const base = P.vi, lo = Math.max(0, base - 12), hi = Math.min(P.words.length - 1, base + 45);
+  let best = -1, bestAdj = -1, bestRaw = 0;
+  for (let j = lo; j <= hi; j++) {
+    if (!similar(tail[tail.length - 1], P.words[j])) continue;
+    let raw = 1, p = j - 1;
+    for (let k = tail.length - 2; k >= 0 && p >= 0; k--) {
+      let hit = -1;
+      for (let q = p; q >= Math.max(0, p - 2); q--) if (similar(tail[k], P.words[q])) { hit = q; break; }
+      if (hit >= 0) { raw++; p = hit - 1; } else p--;
+    }
+    const dist = j - base;
+    const adj = raw - Math.max(0, dist - 2) * 0.04 - (dist <= 0 ? 0.6 : 0);
+    if (adj > bestAdj) { bestAdj = adj; best = j; bestRaw = raw; }
+  }
+  if (best < 0) return;
+  const dist = best - base;
+  const ok = dist > 0 ? (bestRaw >= Math.min(2, tail.length) || (dist <= 3 && P.words[best].length >= 3))
+                      : (bestRaw >= 3 && dist < 0);
+  if (!ok) return;
+  P.vi = best; markRead(best); P.lastMatch = performance.now();
+  P.target = clampPos(wordY(P.wTok[best]) - P.h * P.m);
+  P.stops.forEach(st => { if (st.pos <= P.target + 0.5) st.fired = true; });
+  kick();
+}
+
+function startVoice(){
+  if (P.voiceOn) return;
+  if (!SR) { toast('Browser ini tidak mendukung "ikuti suara". Buka file ini di Chrome atau Edge.'); changeSetting('voice', false); updateHud(true); return; }
+  resyncVoice();
+  const r = new SR();
+  r.lang = cur.settings.lang; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
+  r.onresult = e => {
+    const n = e.results.length; let txt = '';
+    for (let i = Math.max(0, n - 2); i < n; i++) txt += ' ' + e.results[i][0].transcript;
+    handleHeard(txt);
+  };
+  r.onerror = e => {
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+      toast('Akses mikrofon ditolak. Izinkan mikrofon di browser, lalu nyalakan lagi "ikuti suara".');
+      changeSetting('voice', false); stopVoice(); updateHud(true);
+    } else if (e.error === 'network') toast('"Ikuti suara" butuh koneksi internet.');
+    else if (e.error === 'audio-capture') toast('Mikrofon tidak ditemukan.');
+  };
+  r.onend = () => { if (P.voiceOn && P.playing) { try { r.start(); } catch(_) {} } };
+  P.rec = r; P.voiceOn = true;
+  try { r.start(); } catch(_) {}
+}
+function stopVoice(){
+  P.voiceOn = false;
+  if (P.rec) { try { P.rec.onend = null; P.rec.abort(); } catch(_) {} P.rec = null; }
+}
+function toggleVoice(){
+  const on = !cur.settings.voice; changeSetting('voice', on);
+  P.vel = 0; P.target = P.pos; clearRead();
+  if (on) { if (P.playing) { P.lastMatch = performance.now(); startVoice(); } toast('Ikuti suara: ON. Mulailah membaca.'); }
+  else { stopVoice(); toast('Ikuti suara: OFF. Teks berjalan otomatis.'); }
+  updateHud(true); kick();
+}
+
+// ---------- kontrol prompter ----------
+function rotate90(){ changeSetting('rotation', (Math.round(cur.settings.rotation / 90) * 90 + 90) % 360); layout(true); }
+function mirrorX(){ changeSetting('mirrorX', !cur.settings.mirrorX); layout(true); updateHud(true); }
+function mirrorY(){ changeSetting('mirrorY', !cur.settings.mirrorY); layout(true); }
+function speed(d){ changeSetting('speed', Math.max(1, Math.min(30, +(cur.settings.speed + d).toFixed(1)))); updateHud(true); kick(); }
+function font(d){ changeSetting('fontSize', Math.max(24, Math.min(200, cur.settings.fontSize + d))); layout(true); applyBookmarks(); }
+
+document.addEventListener('keydown', e => {
+  if (!P.open || e.ctrlKey || e.altKey || e.metaKey) return;
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  const map = {
+    ' ': toggle, 'Escape': closePrompter, 'q': closePrompter,
+    'ArrowUp': () => speed(0.5), 'ArrowDown': () => speed(-0.5),
+    'ArrowRight': () => nudge(P.lh), 'ArrowLeft': () => nudge(-P.lh),
+    'PageDown': () => nudge(P.h * 0.5), 'PageUp': () => nudge(-P.h * 0.5),
+    'Home': () => { jumpTo(P.pos0); P.elapsed = 0; clearRead(); }, 'End': () => jumpTo(P.posEnd),
+    '+': () => font(4), '=': () => font(4), '-': () => font(-4), '_': () => font(-4),
+    'r': rotate90, 'm': mirrorX, 'f': mirrorY, 'v': toggleVoice,
+    'b': toggleBookmark, 'n': () => gotoChapter(1), 'p': () => gotoChapter(-1), 'd': toggleNav,
+  };
+  if (/^[1-9]$/.test(k)) { e.preventDefault(); gotoBookmark(+k); wake(); return; }
+  if (map[k]) { e.preventDefault(); map[k](); wake(); }
+});
+prompter.addEventListener('wheel', e => { if (e.target.closest('#nav')) return; e.preventDefault(); nudge(e.deltaY * 0.6); wake(); }, {passive:false});
+stage.addEventListener('click', () => { toggle(); wake(); });
+prompter.addEventListener('dblclick', e => {
+  if (e.target.closest('#hud') || e.target.closest('#nav')) return;
+  if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {});
+});
+$('#hud').addEventListener('click', e => e.stopPropagation());
+navEl.addEventListener('click', e => e.stopPropagation());
+$('#hPlay').onclick = toggle; $('#hSlow').onclick = () => speed(-0.5); $('#hFast').onclick = () => speed(0.5);
+$('#hRot').onclick = rotate90; $('#hMir').onclick = mirrorX; $('#hVoice').onclick = toggleVoice;
+$('#hMark').onclick = toggleBookmark; $('#hNav').onclick = toggleNav; $('#navClose').onclick = toggleNav; $('#hExit').onclick = closePrompter;
+document.querySelectorAll('#prompter button').forEach(b => b.addEventListener('mouseup', () => b.blur()));
+
+let idleT;
+function wake(){ prompter.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => prompter.classList.add('idle'), 2500); }
+prompter.addEventListener('mousemove', wake);
+window.addEventListener('resize', () => { if (P.open) { layout(true); applyBookmarks(); } });
+document.addEventListener('fullscreenchange', () => { if (P.open) setTimeout(() => { layout(true); applyBookmarks(); }, 60); });
+
+$('#startBtn').onclick = () => openPrompter({kind:'begin'});
+$('#resumeBtn').onclick = () => openPrompter({kind:'resume'});
+
+let toastT;
+function toast(msg, actLabel, fn, ms){
+  const t = $('#toast'); t.innerHTML = '';
+  const s = document.createElement('span'); s.textContent = msg; t.appendChild(s);
+  if (actLabel) { const b = document.createElement('button'); b.textContent = actLabel; b.onclick = () => { t.hidden = true; fn(); }; t.appendChild(b); }
+  t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, ms || (actLabel ? 7000 : 3800));
+}
+
+// ---------- mulai ----------
+if (!live().length) { newProject('Contoh: cara pakai', SAMPLE); persist(); }
+openProject(localStorage.getItem(LS_CUR));
+})();
+</script>
+</body>
+</html>
