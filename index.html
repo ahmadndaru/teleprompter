@@ -6,6 +6,15 @@
 <meta name="theme-color" content="#e9ecf5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#06070b" media="(prefers-color-scheme: dark)">
 <title>Teleprompter</title>
+<meta name="description" content="Teleprompter gratis: tempel script, teks berjalan seperti credit title, bisa diputar & di-mirror, ikuti suara, dan simpan ke folder online.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Teleprompter">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -19,7 +28,7 @@
     --fill:rgba(120,120,128,.12); --fill2:rgba(120,120,128,.22);
     --label:#1d1d1f; --label2:rgba(60,60,67,.68); --label3:rgba(60,60,67,.38); --sep:rgba(60,60,67,.14);
     --accent:#0071e3; --accent2:#2b8cff; --red:#ff3b30; --green:#22a447; --orange:#e98300;
-    --blob1:#7aa7ff; --blob2:#c18bff; --blob3:#5fe0c8; --blob4:#ffb37a;
+    --blob1:#7aa7ff; --blob2:#6fd6ea; --blob3:#7fe3b8; --blob4:#ffc48a;
     --font:'Inter',-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;
     --display:'Inter',-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI Variable Display','Segoe UI',system-ui,sans-serif;
     --ease:cubic-bezier(.3,.7,.3,1);
@@ -33,7 +42,7 @@
       --fill:rgba(120,120,128,.24); --fill2:rgba(120,120,128,.38);
       --label:#f5f5f7; --label2:rgba(235,235,245,.62); --label3:rgba(235,235,245,.32); --sep:rgba(84,84,88,.5);
       --accent:#0a84ff; --accent2:#409cff; --red:#ff453a; --green:#30d158; --orange:#ff9f0a;
-      --blob1:#2f5bd8; --blob2:#7b3fd6; --blob3:#129c8a; --blob4:#b5562a;
+      --blob1:#2f5bd8; --blob2:#0e86a3; --blob3:#139a70; --blob4:#b5672a;
     }
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -76,11 +85,12 @@
   .cta svg{width:15px;height:15px}
   code{font:500 11.5px ui-monospace,'SF Mono',Consolas,monospace;background:var(--fill);border-radius:5px;padding:1px 5px;color:var(--label)}
 
-  /* gerbang folder */
-  #gate{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
-  .gate-card{width:min(420px,100%);padding:32px 28px 24px;display:flex;flex-direction:column;gap:14px;text-align:center;animation:rise .5s var(--ease)}
+  /* jendela folder (muncul hanya saat menyimpan / membuka folder) */
+  #gate{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto;background:rgba(15,25,45,.28);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:fade .25s}
+  .gate-card{position:relative;width:min(420px,100%);padding:32px 28px 24px;display:flex;flex-direction:column;gap:14px;text-align:center;animation:rise .4s var(--ease);background:var(--glass2)}
+  .gate-close{position:absolute;top:12px;right:12px}
   @keyframes rise{from{opacity:0;transform:translateY(14px) scale(.98)}}
-  .gate-icon{width:66px;height:66px;margin:0 auto 4px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(135deg,#4f8cff,#9b6bff);color:#fff;box-shadow:0 12px 26px rgba(79,140,255,.4)}
+  .gate-icon{width:66px;height:66px;margin:0 auto 4px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(135deg,#2f80ff,#19b6d6);color:#fff;box-shadow:0 12px 26px rgba(47,128,255,.4)}
   .gate-icon svg{width:34px;height:34px}
   .gate-card h1{margin:0;font:700 25px/1.15 var(--display);letter-spacing:-.025em}
   .gate-card p{margin:0;color:var(--label2);font-size:13.5px;line-height:1.5}
@@ -98,11 +108,18 @@
   #side{display:flex;flex-direction:column;min-height:0;overflow:hidden}
   .side-top{display:flex;align-items:center;gap:10px;padding:16px 10px 10px 16px}
   .folder-chip{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
-  .folder-ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#4f8cff,#9b6bff);color:#fff;flex-shrink:0;box-shadow:0 6px 14px rgba(79,140,255,.35)}
+  .folder-ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#2f80ff,#19b6d6);color:#fff;flex-shrink:0;box-shadow:0 6px 14px rgba(47,128,255,.35)}
   .folder-ic svg{width:20px;height:20px}
   .fname{font:700 16px/1.2 var(--display);letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .fsub{font-size:11.5px;color:var(--label2);display:flex;align-items:center;gap:5px}
   .fsub::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green)}
+  .fsub.local::before{background:var(--label3)}
+  .folder-ic.local{background:var(--fill2);color:var(--label2);box-shadow:none}
+  .side-top{flex-wrap:wrap}
+  .fsub{white-space:nowrap}
+  .openfolder{width:100%;height:34px;padding:0 10px;border-radius:11px;font-weight:600;font-size:12.5px;color:var(--accent);background:rgba(0,113,227,.1)}
+  .openfolder:hover{background:rgba(0,113,227,.18)}
+  .openfolder svg{width:15px;height:15px}
   .side-actions{display:flex;gap:8px;padding:2px 12px 10px}
   .side-actions > *{flex:1;height:36px;border-radius:11px;font-weight:600}
   .side-actions .new{background:var(--accent);color:#fff}
@@ -144,6 +161,8 @@
   .srow:hover{background:var(--fill)}
   .srow.saveall{background:rgba(233,131,0,.14);color:var(--orange);font-weight:600}
   .srow.saveall svg{color:var(--orange)}
+  .srow.install{background:rgba(0,113,227,.1);color:var(--accent);font-weight:600}
+  .srow.install svg{color:var(--accent)}
   .links{display:flex;gap:6px;align-items:center;padding:0 12px;color:var(--label3);font-size:12px;flex-wrap:wrap}
 
   /* area editor */
@@ -151,16 +170,19 @@
   header{height:60px;display:flex;align-items:center;gap:8px;padding:0 12px 0 22px;border-bottom:1px solid var(--sep);flex-shrink:0}
   #title{flex:1;min-width:0;background:transparent;font:700 18px/1.2 var(--display);letter-spacing:-.02em;padding:6px 8px;margin-left:-8px;border-radius:8px}
   #title:hover{background:var(--fill)}
-  .savestate{font-size:12px;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;color:var(--label2)}
-  .savestate::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
-  .savestate.ok{color:var(--green)}
-  .savestate.warn{color:var(--orange)}
-  .savestate.conf{color:var(--red)}
-  .savestate.busy{color:var(--accent)}
   .tb{display:flex;gap:2px;align-items:center}
-  .savebtn{height:34px;padding:0 14px;border-radius:11px;font-weight:600;margin-right:4px}
-  .savebtn.hot{background:linear-gradient(180deg,var(--accent2),var(--accent));color:#fff;box-shadow:0 6px 16px rgba(0,113,227,.32)}
-  .savebtn.busy svg{animation:spin .8s linear infinite}
+  /* Tombol simpan sekaligus penanda status:
+     biru + titik oranye = belum disimpan · hijau + awan centang = tersimpan · merah = bentrok */
+  .savebtn{height:36px;min-width:38px;padding:0 15px;border-radius:12px;font-weight:600;margin:0 12px 0 14px;overflow:visible;transition:background .25s,color .25s,box-shadow .25s,padding .25s,transform .12s var(--ease)}
+  .savebtn svg{width:19px;height:19px}
+  .savebtn[data-state=local],.savebtn[data-state=dirty]{background:linear-gradient(180deg,var(--accent2),var(--accent));color:#fff;box-shadow:0 6px 16px rgba(0,113,227,.32)}
+  .savebtn[data-state=dirty]::after{content:"";position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 2px var(--glass2)}
+  .savebtn[data-state=ok]{background:rgba(34,164,71,.14);color:var(--green);padding:0 10px}
+  .savebtn[data-state=ok] span{display:none}
+  .savebtn[data-state=conf]{background:rgba(255,59,48,.14);color:var(--red)}
+  .savebtn[data-state=busy]{background:var(--fill);color:var(--accent)}
+  .savebtn[data-state=busy] svg{animation:spin .8s linear infinite}
+  .savebtn .ripple{display:none}
   .editor{display:flex;flex-direction:column;flex:1;min-height:0}
   .page{flex:1;display:flex;min-height:0;padding-top:22px}
   #script{flex:1;width:100%;max-width:820px;margin:0 auto;resize:none;background:transparent;padding:8px 48px 40px;font:400 17px/1.65 var(--font);letter-spacing:-.01em;border-radius:0;box-shadow:none!important}
@@ -311,9 +333,7 @@
     body.set-open #inspector{transform:none}
     header{padding:0 6px 0 6px;height:56px;gap:4px}
     #title{font-size:16px;margin-left:0}
-    .savestate{font-size:0;gap:0}
-    .savestate::before{width:9px;height:9px}
-    .savebtn{padding:0 12px}
+    .savebtn{padding:0 12px;margin:0 8px 0 8px}
     .page{padding-top:10px}
     #script{padding:6px 16px 110px;font-size:17px}
     .statusbar .markup{display:none}
@@ -323,7 +343,7 @@
     #hud .time{display:none}
     .gate-card{padding:26px 20px 20px}
   }
-  @media (max-width:420px){ .savebtn span{display:none} .savebtn{width:38px;padding:0} }
+  @media (max-width:420px){ .savebtn span{display:none} .savebtn,.savebtn[data-state=ok]{width:40px;padding:0} }
 </style>
 </head>
 <body>
@@ -355,32 +375,38 @@
   <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 7v6.5M12 17v.3"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 11v6M12 7.2v.3"/></symbol>
   <symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/></symbol>
+  <symbol id="i-cloudok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.5h10.5a3.5 3.5 0 0 0 .6-6.95A5.5 5.5 0 0 0 7.4 9.6 4.5 4.5 0 0 0 7 18.5z"/><path d="M9.4 14.1l1.9 1.9 3.5-3.6"/></symbol>
+  <symbol id="i-cloudwarn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.5h10.5a3.5 3.5 0 0 0 .6-6.95A5.5 5.5 0 0 0 7.4 9.6 4.5 4.5 0 0 0 7 18.5z"/><path d="M12 11.5v2.8M12 16.3v.2"/></symbol>
+  <symbol id="i-device" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8.5 20h7M12 16.5V20"/></symbol>
+  <symbol id="i-install" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="3"/><path d="M12 7.5v7M9 11.8l3 3 3-3M10 18.5h4"/></symbol>
 </svg>
 
 <div class="bgfx" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i></div>
 
-<!-- Gerbang folder -->
+<!-- Jendela folder: hanya muncul saat menyimpan atau membuka folder -->
 <div id="gate" hidden>
   <form class="gate-card glass" id="gateForm" autocomplete="off">
+    <button type="button" class="ibtn gate-close" id="gClose" title="Tutup"><svg class="i" viewBox="0 0 24 24"><use href="#i-x"/></svg></button>
     <div class="gate-icon"><svg viewBox="0 0 24 24"><use href="#i-folder"/></svg></div>
-    <h1>Buka folder script</h1>
-    <p>Script di dalam folder bisa dibuka dari HP, tablet, atau laptop mana pun dengan nama folder dan PIN yang sama.</p>
+    <h1 id="gTitle">Simpan ke folder online</h1>
+    <p id="gDesc"></p>
     <label class="field"><span>Nama folder</span><input id="gName" maxlength="60" placeholder="mis. Rekan Senggang" autocapitalize="words" spellcheck="false"></label>
     <label class="field"><span>PIN</span><input id="gPin" type="password" maxlength="32" placeholder="minimal 4 karakter" autocomplete="new-password"></label>
     <div class="gate-err" id="gErr" hidden></div>
-    <button class="cta" type="submit" id="gSubmit">Buka folder</button>
-    <p class="fine">PIN tidak dikirim atau disimpan di server. Kalau lupa PIN, folder tidak bisa dibuka, jadi catat baik-baik.</p>
+    <button class="cta" type="submit" id="gSubmit">Simpan</button>
+    <p class="fine">Huruf besar/kecil pada nama folder tidak berpengaruh: “RS” dan “rs” adalah folder yang sama. PIN tidak dikirim ke server. Kalau lupa PIN, folder tidak bisa dibuka, jadi catat baik-baik.</p>
   </form>
 </div>
 
-<div id="app" hidden>
+<div id="app">
   <aside id="side" class="glass">
     <div class="side-top">
       <div class="folder-chip">
-        <div class="folder-ic"><svg viewBox="0 0 24 24"><use href="#i-folder"/></svg></div>
-        <div style="min-width:0"><div class="fname" id="folderName"></div><div class="fsub">Folder online</div></div>
+        <div class="folder-ic" id="folderIc"><svg viewBox="0 0 24 24"><use href="#i-device"/></svg></div>
+        <div style="min-width:0"><div class="fname" id="folderName">Di perangkat ini</div><div class="fsub local" id="folderSub">Belum disimpan online</div></div>
       </div>
-      <button class="ibtn" id="switchFolder" title="Ganti folder"><svg class="i" viewBox="0 0 24 24"><use href="#i-logout"/></svg></button>
+      <button class="openfolder" id="openFolderBtn" title="Buka folder online (nama folder + PIN)"><svg class="i" viewBox="0 0 24 24"><use href="#i-folder"/></svg>Buka folder online</button>
+      <button class="ibtn" id="switchFolder" title="Keluar dari folder" hidden><svg class="i" viewBox="0 0 24 24"><use href="#i-logout"/></svg></button>
     </div>
     <div class="side-actions">
       <button class="new" id="newBtn" title="Script baru"><svg class="i" viewBox="0 0 24 24"><use href="#i-compose"/></svg>Script baru</button>
@@ -391,8 +417,9 @@
     <ul id="list"></ul>
     <div class="side-foot">
       <button id="saveAllBtn" class="srow saveall" hidden><svg class="i" viewBox="0 0 24 24"><use href="#i-save"/></svg><span></span></button>
+      <button class="srow install" data-act="install" hidden><svg class="i" viewBox="0 0 24 24"><use href="#i-install"/></svg><span>Pasang aplikasi</span></button>
       <button id="trashBtn" class="srow"></button>
-      <div class="links"><button id="exportAllBtn" class="link" title="Unduh semua script di folder ini sebagai file cadangan">Ekspor cadangan</button><span>·</span><label class="link" title="Muat script dari file cadangan .json">Impor cadangan<input type="file" id="importFile" accept=".json,application/json" hidden></label></div>
+      <div class="links"><button id="exportAllBtn" class="link" title="Unduh semua script sebagai file cadangan">Ekspor cadangan</button><span>·</span><label class="link" title="Muat script dari file cadangan .json">Impor cadangan<input type="file" id="importFile" accept=".json,application/json" hidden></label></div>
     </div>
   </aside>
 
@@ -400,9 +427,8 @@
     <header>
       <button class="ibtn only-phone" id="menuBtn" title="Daftar script"><svg class="i" viewBox="0 0 24 24"><use href="#i-sidebar"/></svg></button>
       <input id="title" placeholder="Nama script">
-      <span id="saved" class="savestate"></span>
       <div class="tb">
-        <button id="saveBtn" class="savebtn" data-act="save" title="Simpan ke folder (Ctrl+S)"><svg class="i" viewBox="0 0 24 24"><use href="#i-save"/></svg><span>Simpan</span></button>
+        <button id="saveBtn" class="savebtn" data-act="save" data-state="local" title="Simpan ke folder online (Ctrl+S)"><svg class="i" viewBox="0 0 24 24"><use href="#i-save"/></svg><span>Simpan</span></button>
         <button class="ibtn hide-phone" data-act="dup" title="Duplikat"><svg class="i" viewBox="0 0 24 24"><use href="#i-dup"/></svg></button>
         <button class="ibtn hide-phone" data-act="export" title="Ekspor script ini"><svg class="i" viewBox="0 0 24 24"><use href="#i-share"/></svg></button>
         <button class="ibtn danger hide-phone" data-act="del" title="Hapus script"><svg class="i" viewBox="0 0 24 24"><use href="#i-trash"/></svg></button>
@@ -469,6 +495,7 @@
       <button class="act" data-act="dup"><svg class="i" viewBox="0 0 24 24"><use href="#i-dup"/></svg>Duplikat</button>
       <button class="act" data-act="export"><svg class="i" viewBox="0 0 24 24"><use href="#i-share"/></svg>Ekspor ke file</button>
       <button class="act danger" data-act="del"><svg class="i" viewBox="0 0 24 24"><use href="#i-trash"/></svg>Hapus script</button>
+      <button class="act" data-act="install" hidden style="color:var(--accent)"><svg class="i" viewBox="0 0 24 24"><use href="#i-install"/></svg>Pasang aplikasi di HP ini</button>
     </div>
 
     <div class="group-h hide-phone">Pintasan keyboard</div>
@@ -527,6 +554,7 @@ const FS = `https://firestore.googleapis.com/v1/projects/${FB.projectId}/databas
 const ONLINE_READY = true;
 
 const LS_SESSION = 'tp2.folder', LS_CACHE = 'tp2.cache.', LS_CUR = 'tp2.cur.', LS_OLD = 'teleprompter.projects.v1', LS_MIGRATED = 'tp2.migrated';
+const LS_LOCAL = 'tp2.local', LS_LOCAL_CUR = 'tp2.local.cur';
 const TRASH_DAYS = 30, DAY = 864e5;
 const DEF = {speed:6, countdown:3, rotation:0, mirrorX:false, mirrorY:false, fontSize:50, lineHeight:1.5,
   width:60, marker:70, dim:30, fg:'#ffffff', bg:'#000000', align:'center', bold:false, showMarker:true,
@@ -537,8 +565,8 @@ Tempel script kamu di kotak ini, lalu tekan "Mulai". [senyum ke kamera]
 Teks akan berjalan dari bawah ke atas seperti credit title, dan kamu cukup membaca baris yang ada di garis baca.
 //
 # Simpan ke folder
-Script tidak tersimpan otomatis ke folder. Tekan tombol Simpan atau Ctrl+S, lalu tunggu notifikasi berhasil.
-Buka folder yang sama dengan nama dan PIN yang sama dari HP atau laptop lain, maka script ini ikut muncul.
+Mau dipakai sekali saja? Langsung tempel lalu Mulai, tidak perlu menyimpan apa pun.
+Mau bisa dibuka lagi dari HP atau laptop lain? Tekan Simpan atau Ctrl+S, lalu beri nama folder dan PIN.
 # Penanda di dalam script
 Tanda pagar dan spasi di awal baris membuat judul bab. [tarik napas]
 Dua garis miring yang berdiri sendiri membuat prompter berhenti. // Tekan spasi untuk lanjut.
@@ -550,7 +578,9 @@ const countWords = t => (t.match(/\S+/g) || []).length;
 const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 
 // ---------- kunci folder: nama + PIN → kode rahasia (PIN tidak pernah dikirim) ----------
-const normFolder = s => s.trim().replace(/\s+/g, ' ').toLowerCase();
+// Nama folder dinormalkan dulu: huruf besar/kecil, spasi berlebih, dan variasi karakter (mis. huruf lebar) diabaikan,
+// jadi "RS", "rs", dan " Rs " menghasilkan kode folder yang sama.
+const normFolder = s => s.normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase();
 async function deriveKey(name, pin){
   const enc = new TextEncoder();
   const base = await crypto.subtle.importKey('raw', enc.encode(pin), 'PBKDF2', false, ['deriveBits']);
@@ -621,23 +651,26 @@ function fixScript(s){
   s.base = s.base || null; s.dirty = !!s.dirty; s.conflict = !!s.conflict;
   return s;
 }
+// Dua mode: tanpa folder = script hanya di perangkat ini (pemakai sekali pakai langsung bisa tempel & mulai);
+// dengan folder = script disimpan online lewat tombol Simpan / Ctrl+S, dan draf tetap dicadangkan di perangkat.
+const storeKey = () => folder ? LS_CACHE + folder.key : LS_LOCAL;
+const curKey = () => folder ? LS_CUR + folder.key : LS_LOCAL_CUR;
 function loadCache(){
-  try { const c = JSON.parse(localStorage.getItem(LS_CACHE + folder.key)); return c && Array.isArray(c.scripts) ? c.scripts.map(fixScript) : null; }
+  try { const c = JSON.parse(localStorage.getItem(storeKey())); return c && Array.isArray(c.scripts) ? c.scripts.map(fixScript) : null; }
   catch(_) { return null; }
 }
 let cacheT = null, cacheWarned = false;
 function persistLocal(){
   clearTimeout(cacheT); cacheT = null;
-  if (!folder) return;
   try {
-    localStorage.setItem(LS_CACHE + folder.key, JSON.stringify({name:folder.name, scripts}));
-    if (cur) localStorage.setItem(LS_CUR + folder.key, cur.id);
-  } catch(e) { if (!cacheWarned) { cacheWarned = true; toast('Penyimpanan cadangan di perangkat ini penuh. Simpan ke folder secara rutin.', {type:'err'}); } }
+    localStorage.setItem(storeKey(), JSON.stringify({name:folder ? folder.name : '', scripts}));
+    if (cur) localStorage.setItem(curKey(), cur.id);
+  } catch(e) { if (!cacheWarned) { cacheWarned = true; toast('Penyimpanan di perangkat ini penuh. Hapus script lama atau simpan ke folder.', {type:'err'}); } }
 }
 const persistLocalSoon = () => { clearTimeout(cacheT); cacheT = setTimeout(persistLocal, 400); };
 window.addEventListener('beforeunload', e => {
   persistLocal();
-  if (live().some(s => s.dirty)) { e.preventDefault(); e.returnValue = ''; }
+  if (folder && live().some(s => s.dirty)) { e.preventDefault(); e.returnValue = ''; }
 });
 function purgeTrash(){ scripts = scripts.filter(s => !s.deleted || Date.now() - s.deleted < TRASH_DAYS * DAY); }
 function newScript(name, text, settings, extra){
@@ -695,57 +728,96 @@ function renderScript(container, lines, col){
   container.appendChild(frag);
 }
 
-// ---------- gerbang folder ----------
-function showGate(msg){
-  $('#app').hidden = true; $('#gate').hidden = false;
-  $('#gErr').hidden = !msg; $('#gErr').textContent = msg || '';
-  setTimeout(() => $('#gName').focus(), 50);
+// ---------- jendela folder (hanya saat menyimpan / membuka folder) ----------
+let sheetMode = 'save';
+function openSheet(mode){
+  sheetMode = mode;
+  $('#gTitle').textContent = mode === 'save' ? 'Simpan ke folder online' : 'Buka folder online';
+  $('#gDesc').textContent = mode === 'save'
+    ? 'Beri nama folder dan PIN. Script ini akan disimpan di sana dan bisa dibuka lagi dari HP, tablet, atau laptop mana pun.'
+    : 'Masukkan nama folder dan PIN yang pernah kamu pakai untuk melihat script-mu. Kalau belum ada, folder baru bisa dibuat.';
+  $('#gSubmit').textContent = mode === 'save' ? 'Simpan' : 'Buka folder';
+  $('#gErr').hidden = true; $('#gPin').value = '';
+  closeDrawers(); $('#gate').hidden = false;
+  setTimeout(() => ($('#gName').value ? $('#gPin') : $('#gName')).focus(), 60);
 }
+const sheetOpen = () => !$('#gate').hidden;
+function closeSheet(){ $('#gate').hidden = true; }
+$('#gClose').onclick = closeSheet;
+$('#gate').addEventListener('click', e => { if (e.target.id === 'gate') closeSheet(); });
+$('#openFolderBtn').onclick = () => openSheet('open');
 $('#gateForm').addEventListener('submit', async e => {
   e.preventDefault();
   const name = $('#gName').value.trim(), pin = $('#gPin').value;
-  const err = m => { $('#gErr').textContent = m || ''; $('#gErr').hidden = !m; if (m) $('#gErr').classList.add('pop'); };
+  const err = m => { $('#gErr').textContent = m || ''; $('#gErr').hidden = !m; if (m) pulse($('#gErr')); };
   err('');
-  if (!ONLINE_READY) return err('Penyimpanan online belum disiapkan di aplikasi ini.');
   if (normFolder(name).length < 2) return err('Nama folder minimal 2 karakter.');
   if (pin.length < 4) return err('PIN minimal 4 karakter.');
   if (!window.crypto || !crypto.subtle) return err('Browser ini tidak mendukung pengamanan PIN. Buka aplikasi lewat alamat https:// atau pakai Chrome/Edge/Safari terbaru.');
-  const btn = $('#gSubmit'); btn.disabled = true; btn.textContent = 'Membuka…';
+  const btn = $('#gSubmit'), label = btn.textContent; btn.disabled = true; btn.textContent = 'Menghubungkan…';
   try {
     const key = await deriveKey(name, pin);
     let info = null, offline = false;
     try { info = await fsGetFolder(key); }
     catch(e2) { if (e2.code === 'network' && localStorage.getItem(LS_CACHE + key)) offline = true; else throw e2; }
     if (!info && !offline) {
-      if (!confirm(`Belum ada folder “${name}” dengan PIN ini.\n\nBuat folder baru?\n\nKalau kamu yakin folder ini sudah pernah dibuat, berarti nama folder atau PIN-nya salah. Pilih Batal lalu periksa lagi.`)) return;
+      if (!confirm(`Belum ada folder “${name}” dengan PIN ini.\n\nBuat folder baru?\n\nKalau kamu yakin folder ini sudah pernah dibuat, berarti PIN-nya salah. Pilih Batal lalu periksa lagi.`)) return;
       await fsCreateFolder(key, name);
       info = {name};
       toast(`Folder “${name}” berhasil dibuat.`, {type:'ok'});
     }
     let cachedName = '';
     try { cachedName = (JSON.parse(localStorage.getItem(LS_CACHE + key)) || {}).name || ''; } catch(_) {}
+    // Script yang sedang dibuka di perangkat ini ikut dipindah ke folder lalu langsung disimpan.
+    const carry = sheetMode === 'save' && !folder && cur ? cur : null;
+    if (!folder) { if (carry) scripts = scripts.filter(s => s !== carry); persistLocal(); }
+    else persistLocal();
     folder = {key, name:(info && info.name) || cachedName || name};
     localStorage.setItem(LS_SESSION, JSON.stringify(folder));
-    $('#gPin').value = '';
-    await enterFolder();
+    $('#gPin').value = ''; closeSheet();
+    await enterFolder({carry:!!carry});
+    if (carry) {
+      const s = fixScript(Object.assign({}, carry, {base:null, dirty:true, conflict:false, sample:false}));
+      delete s.deleted;
+      if (scripts.some(x => x.id === s.id)) s.id = uid();
+      scripts.push(s); persistLocal(); openScript(s.id);
+      await saveScript(s);
+    }
   } catch(e3) { err(cap(e3.message) + '.'); }
-  finally { btn.disabled = false; btn.textContent = 'Buka folder'; }
+  finally { btn.disabled = false; btn.textContent = label; }
 });
 
-async function enterFolder(){
+function updateFolderUI(){
+  $('#folderName').textContent = folder ? folder.name : 'Di perangkat ini';
+  $('#folderSub').textContent = folder ? 'Folder online' : 'Belum disimpan online';
+  $('#folderSub').classList.toggle('local', !folder);
+  $('#folderIc').classList.toggle('local', !folder);
+  $('#folderIc').innerHTML = `<svg viewBox="0 0 24 24"><use href="#i-${folder ? 'folder' : 'device'}"/></svg>`;
+  $('#openFolderBtn').hidden = !!folder;
+  $('#switchFolder').hidden = !folder;
+  $('#refreshBtn').hidden = !folder;
+}
+function enterLocal(){
+  folder = null; showTrash = false; cur = null;
+  scripts = loadCache() || [];
+  migrateOld();
+  purgeTrash();
+  if (!live().length) scripts.push(fixScript({id:uid(), name:'Contoh: cara pakai', text:SAMPLE, sample:true}));
+  updateFolderUI(); setEditorEnabled(true);
+  openScript(localStorage.getItem(curKey()));
+}
+async function enterFolder(o = {}){
   scripts = loadCache() || [];
   purgeTrash();
-  $('#gate').hidden = true; $('#app').hidden = false;
-  $('#folderName').textContent = folder.name;
   cur = null; showTrash = false;
-  if (live().length) openScript(localStorage.getItem(LS_CUR + folder.key));
+  updateFolderUI();
+  if (live().length) openScript(localStorage.getItem(curKey()));
   else { loading = true; setEditorEnabled(false); renderList(); }
   await syncFromServer(false);
   loading = false;
-  if (!live().length) scripts.push(fixScript({id:uid(), name:'Contoh: cara pakai', text:SAMPLE, sample:true}));
-  if (!cur || cur.deleted) openScript(localStorage.getItem(LS_CUR + folder.key));
+  if (!live().length && !o.carry) scripts.push(fixScript({id:uid(), name:'Contoh: cara pakai', text:SAMPLE, sample:true}));
+  if ((!cur || cur.deleted) && live().length) openScript(localStorage.getItem(curKey()));
   setEditorEnabled(true);
-  maybeMigrate();
 }
 
 async function syncFromServer(manual){
@@ -779,25 +851,25 @@ async function syncFromServer(manual){
 }
 $('#refreshBtn').onclick = () => syncFromServer(true);
 
-function maybeMigrate(){
+// Project dari versi lama aplikasi otomatis masuk ke daftar "di perangkat ini" (sekali saja).
+function migrateOld(){
   if (localStorage.getItem(LS_MIGRATED)) return;
   let old = [];
   try { old = (JSON.parse(localStorage.getItem(LS_OLD)) || []).filter(p => p && !p.deleted && String(p.text || '').trim()); } catch(_) {}
   localStorage.setItem(LS_MIGRATED, '1');
   if (!old.length) return;
-  if (!confirm(`Ada ${old.length} project lama di browser ini (dari versi sebelumnya).\n\nMasukkan ke folder “${folder.name}”?\nProject akan masuk sebagai script yang belum disimpan. Setelah itu tekan “Simpan semua” untuk mengunggahnya.`)) return;
   scripts = scripts.filter(s => !(s.sample && !s.dirty && !s.base));
-  old.forEach(p => scripts.push(fixScript({name:p.name, text:p.text, settings:p.settings, bookmarks:p.bookmarks, lastPos:p.lastPos, lastOff:p.lastOff, created:p.created, updated:p.updated, id:uid(), dirty:true})));
-  persistLocal(); openScript(newest().id);
-  toast(`${old.length} project lama dimasukkan. Tekan “Simpan semua” untuk menyimpannya ke folder.`, {type:'info', ms:8000});
+  old.forEach(p => scripts.push(fixScript({name:p.name, text:p.text, settings:p.settings, bookmarks:p.bookmarks, lastPos:p.lastPos, lastOff:p.lastOff, created:p.created, updated:p.updated, id:uid()})));
+  persistLocal();
+  setTimeout(() => toast(`${old.length} project lama dari versi sebelumnya ada di daftar script.`, {type:'info', ms:6000}), 600);
 }
 
 $('#switchFolder').onclick = () => {
   const n = live().filter(s => s.dirty).length;
-  if (n && !confirm(`Ada ${n} script yang belum disimpan ke folder.\n\nDraf tetap aman di perangkat ini dan muncul lagi saat folder ini dibuka. Tetap ganti folder?`)) return;
+  if (n && !confirm(`Ada ${n} script yang belum disimpan ke folder “${folder.name}”.\n\nDraf tetap aman di perangkat ini dan muncul lagi saat folder ini dibuka. Tetap keluar dari folder?`)) return;
   persistLocal(); localStorage.removeItem(LS_SESSION);
-  folder = null; scripts = []; cur = null; closeDrawers();
-  showGate();
+  closeDrawers(); enterLocal();
+  toast('Keluar dari folder. Sekarang menampilkan script di perangkat ini.', {type:'info'});
 };
 
 // ---------- simpan manual ----------
@@ -826,12 +898,14 @@ async function saveScript(s, o = {}){
 }
 async function saveCurrent(){
   if (!cur || saving) return;
-  if (!cur.dirty && cur.base) { pulse($('#saveBtn')); toast(`“${cur.name}” sudah tersimpan. Tidak ada perubahan baru.`, {type:'ok'}); return; }
   pulse($('#saveBtn'));
+  if (!folder) { openSheet('save'); return; }
+  if (!cur.dirty && cur.base) { toast(`“${cur.name}” sudah tersimpan di folder ${folder.name}.`, {type:'ok'}); return; }
   await saveScript(cur);
 }
 async function saveAll(){
   if (saving) return;
+  if (!folder) { openSheet('save'); return; }
   const list = live().filter(s => s.dirty);
   if (!list.length) { toast('Semua script sudah tersimpan.', {type:'ok'}); return; }
   let ok = 0, fail = 0, conflict = 0;
@@ -840,23 +914,30 @@ async function saveAll(){
   else toast(`${ok} tersimpan, ${fail + conflict} gagal` + (conflict ? ` (${conflict} diubah dari perangkat lain — buka lalu simpan satu per satu)` : '') + '. Yang gagal tetap aman di perangkat ini.', {type:'err', ms:8000});
 }
 $('#saveAllBtn').onclick = saveAll;
+// Status simpan ditampilkan oleh tombol Simpan sendiri (ikon + warna), tanpa label teks terpisah.
+const SAVE_STATES = {
+  local:{icon:'save',      tip:'Simpan ke folder online (Ctrl+S)'},
+  dirty:{icon:'save',      tip:'Belum disimpan — klik atau Ctrl+S'},
+  ok:   {icon:'cloudok',   tip:'Tersimpan di folder'},
+  conf: {icon:'cloudwarn', tip:'Ada versi lain di server — klik untuk menyimpan'},
+  busy: {icon:'refresh',   tip:'Menyimpan…'},
+};
 function updateSaveState(){
-  const el = $('#saved'), b = $('#saveBtn');
-  const n = live().filter(s => s.dirty).length;
+  const b = $('#saveBtn');
+  const n = folder ? live().filter(s => s.dirty).length : 0;
   $('#saveAllBtn').hidden = n < 2;
   $('#saveAllBtn').querySelector('span').textContent = `Simpan semua (${n})`;
-  if (!cur) { el.textContent = ''; return; }
-  let txt, cls;
-  if (saving) { txt = 'Menyimpan…'; cls = 'busy'; }
-  else if (cur.conflict) { txt = 'Ada versi lain di server'; cls = 'conf'; }
-  else if (cur.dirty) { txt = 'Belum disimpan'; cls = 'warn'; }
-  else if (!cur.base) { txt = 'Belum ada di folder'; cls = ''; }
-  else { txt = 'Tersimpan di folder'; cls = 'ok'; }
-  el.textContent = txt; el.className = 'savestate ' + cls; el.title = txt;
-  b.classList.toggle('hot', cur.dirty || !cur.base);
-  b.classList.toggle('busy', saving);
-  b.disabled = saving;
   document.title = (n ? '● ' : '') + 'Teleprompter';
+  if (!cur) return;
+  const st = saving ? 'busy' : !folder ? 'local' : cur.conflict ? 'conf' : (cur.dirty || !cur.base) ? 'dirty' : 'ok';
+  if (b.dataset.state !== st) {
+    b.dataset.state = st;
+    b.querySelector('use').setAttribute('href', '#i-' + SAVE_STATES[st].icon);
+    if (st === 'ok') pulse(b);
+  }
+  const tip = st === 'ok' ? `Tersimpan di folder ${folder.name}` : SAVE_STATES[st].tip;
+  b.title = tip; b.setAttribute('aria-label', tip);
+  b.disabled = saving;
 }
 
 // ---------- daftar script & tempat sampah ----------
@@ -904,9 +985,11 @@ function renderList(){
     .forEach(s => {
       const el = li(cur && s.id === cur.id ? 'active' : '', s.name || 'Tanpa judul', `${fmtDate(s.updated)} · ${countWords(s.text)} kata`, 'doc');
       const m = el.querySelector('.m');
-      if (s.conflict) m.appendChild(badge('Versi lain', 'conf'));
-      else if (s.dirty) m.appendChild(badge('Belum disimpan'));
-      else if (!s.base) m.appendChild(badge('Draf', 'draft'));
+      if (folder) {
+        if (s.conflict) m.appendChild(badge('Versi lain', 'conf'));
+        else if (s.dirty) m.appendChild(badge('Belum disimpan'));
+        else if (!s.base) m.appendChild(badge('Draf', 'draft'));
+      }
       el.onclick = () => { openScript(s.id); closeDrawers(); };
       ul.appendChild(el);
     });
@@ -918,7 +1001,7 @@ $('#search').addEventListener('input', renderList);
 function restore(s){
   delete s.deleted; s.base = null; s.dirty = true; s.updated = Date.now();
   persistLocal(); showTrash = false; openScript(s.id);
-  toast(`“${s.name}” dipulihkan sebagai draf. Tekan Simpan untuk mengembalikannya ke folder.`, {type:'info', ms:6000});
+  toast(folder ? `“${s.name}” dipulihkan sebagai draf. Tekan Simpan untuk mengembalikannya ke folder.` : `“${s.name}” dipulihkan.`, {type:'info', ms:6000});
 }
 function destroy(s){
   if (!confirm(`Hapus permanen “${s.name}” dari perangkat ini? Tidak bisa dikembalikan.`)) return;
@@ -935,7 +1018,7 @@ function openScript(id){
   if (cacheT) persistLocal();
   cur = live().find(s => s.id === id) || newest() || null;
   if (!cur) { renderList(); return; }
-  localStorage.setItem(LS_CUR + folder.key, cur.id);
+  localStorage.setItem(curKey(), cur.id);
   resolveBookmarks(cur);
   $('#title').value = cur.name;
   $('#script').value = cur.text;
@@ -967,10 +1050,18 @@ const ACT = {
     if (!cur) return;
     const s = newScript(cur.name + ' (salinan)', cur.text, cur.settings, {bookmarks:cur.bookmarks.map(b => Object.assign({}, b))});
     persistLocal(); openScript(s.id); closeDrawers();
-    toast('Salinan dibuat. Tekan Simpan untuk menyimpannya ke folder.', {type:'info'});
+    toast(folder ? 'Salinan dibuat. Tekan Simpan untuk menyimpannya ke folder.' : 'Salinan dibuat.', {type:'info'});
   },
   export(){ if (cur) download(`Teleprompter - ${safeName(cur.name)}.json`, {app:'teleprompter', version:3, scripts:[payloadWithId(cur)]}); },
   del(){ if (cur) deleteScript(cur); },
+  async install(){
+    if (deferredInstall) {
+      deferredInstall.prompt();
+      try { await deferredInstall.userChoice; } catch(_) {}
+      deferredInstall = null; updateInstallUI();
+    } else if (isIOS) toast('Di iPhone/iPad: ketuk ikon Bagikan (kotak dengan panah ke atas), lalu pilih “Tambahkan ke Layar Utama”.', {type:'info', ms:9000});
+    else toast('Buka menu browser (⋮), lalu pilih “Pasang aplikasi” / “Install Teleprompter”.', {type:'info', ms:7000});
+  },
 };
 document.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => ACT[b.dataset.act]()));
 $('#newBtn').onclick = () => {
@@ -979,8 +1070,9 @@ $('#newBtn').onclick = () => {
   $('#title').select(); $('#title').focus();
 };
 async function deleteScript(s){
-  if (!confirm(`Hapus “${s.name}”?\n\n` + (s.base ? 'Script akan dihapus dari folder online (semua perangkat) dan ' : 'Script ') + 'dipindahkan ke tempat sampah di perangkat ini selama 30 hari.')) return;
-  if (s.base) {
+  const online = !!(folder && s.base);
+  if (!confirm(`Hapus “${s.name}”?\n\n` + (online ? 'Script akan dihapus dari folder online (semua perangkat) dan ' : 'Script ') + 'dipindahkan ke tempat sampah di perangkat ini selama 30 hari.')) return;
+  if (online) {
     try { await fsDelete(folder.key, s.id); }
     catch(e) { toast(`Gagal menghapus “${s.name}”: ${e.message}.`, {type:'err'}); return; }
   }
@@ -998,7 +1090,8 @@ function download(name, obj){
 }
 const safeName = s => (s || 'script').replace(/[\\/:*?"<>|]+/g, '').trim().slice(0, 60) || 'script';
 $('#exportAllBtn').onclick = () => {
-  download(`Teleprompter - ${safeName(folder.name)} - ${new Date().toISOString().slice(0, 10)}.json`, {app:'teleprompter', version:3, folder:folder.name, scripts:live().map(payloadWithId)});
+  const label = folder ? folder.name : 'perangkat ini';
+  download(`Teleprompter - ${safeName(label)} - ${new Date().toISOString().slice(0, 10)}.json`, {app:'teleprompter', version:3, folder:folder ? folder.name : '', scripts:live().map(payloadWithId)});
 };
 
 // ---------- impor: cadangan .json, naskah .docx / .txt ----------
@@ -1066,7 +1159,6 @@ async function docxToText(buf){
   return out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
 }
 async function importFiles(files){
-  if (!folder) return;
   const made = [], errs = []; let restored = null, restoredN = 0;
   for (const f of files) {
     const ext = (f.name.split('.').pop() || '').toLowerCase(), base = f.name.replace(/\.[^.]+$/, '');
@@ -1090,7 +1182,7 @@ async function importFiles(files){
   const msg = [];
   if (made.length) msg.push(made.length === 1 ? `“${made[0].name}” diimpor.` : `${made.length} naskah diimpor.`);
   if (restoredN) msg.push(`${restoredN} script dimuat dari cadangan.`);
-  if (made.length || restoredN) msg.push('Tekan Simpan untuk menyimpannya ke folder.');
+  if ((made.length || restoredN) && folder) msg.push('Tekan Simpan untuk menyimpannya ke folder.');
   if (errs.length) msg.push('Gagal: ' + errs.join(' · '));
   if (msg.length) toast(msg.join(' '), {type:errs.length ? 'err' : 'ok', ms:errs.length ? 8000 : 5000});
 }
@@ -1098,13 +1190,13 @@ $('#importScript').addEventListener('change', e => { const f = [...e.target.file
 $('#importFile').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; importFiles(f); });
 const hasFiles = e => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
 let dragN = 0;
-window.addEventListener('dragenter', e => { if (P.open || !folder || !hasFiles(e)) return; e.preventDefault(); dragN++; $('#drop').hidden = false; });
+window.addEventListener('dragenter', e => { if (P.open || sheetOpen() || !hasFiles(e)) return; e.preventDefault(); dragN++; $('#drop').hidden = false; });
 window.addEventListener('dragover', e => { if (hasFiles(e)) e.preventDefault(); });
 window.addEventListener('dragleave', () => { if (--dragN <= 0) { dragN = 0; $('#drop').hidden = true; } });
 window.addEventListener('drop', e => {
   if (!hasFiles(e)) return;
   e.preventDefault(); dragN = 0; $('#drop').hidden = true;
-  if (!P.open && folder) importFiles([...e.dataTransfer.files]);
+  if (!P.open && !sheetOpen()) importFiles([...e.dataTransfer.files]);
 });
 
 // ---------- pengaturan ----------
@@ -1593,10 +1685,10 @@ function font(d){ changeSetting('fontSize', Math.max(24, Math.min(200, cur.setti
 document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 's') {
     e.preventDefault();
-    if (folder && cur) (e.shiftKey ? saveAll() : saveCurrent());
+    if (cur && !sheetOpen()) (e.shiftKey ? saveAll() : saveCurrent());
     return;
   }
-  if (!P.open) { if (e.key === 'Escape') closeDrawers(); return; }
+  if (!P.open) { if (e.key === 'Escape') { if (sheetOpen()) closeSheet(); else closeDrawers(); } return; }
   if (e.ctrlKey || e.altKey || e.metaKey) return;
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   const map = {
@@ -1671,11 +1763,28 @@ function toast(msg, o = {}){
   toastT = setTimeout(() => t.hidden = true, o.ms || (o.action ? 7000 : o.type === 'err' ? 6500 : 3800));
 }
 
-// ---------- mulai ----------
+// ---------- pasang sebagai aplikasi (PWA) ----------
+let deferredInstall = null;
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function updateInstallUI(){
+  const show = !isStandalone() && (!!deferredInstall || isIOS);
+  document.querySelectorAll('[data-act="install"]').forEach(b => b.hidden = !show);
+}
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; updateInstallUI(); });
+window.addEventListener('appinstalled', () => {
+  deferredInstall = null; updateInstallUI();
+  toast('Teleprompter terpasang. Buka dari layar utama atau menu Start.', {type:'ok'});
+});
+if ('serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:')
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+updateInstallUI();
+
+// ---------- mulai: langsung bisa dipakai, folder hanya kalau pernah dibuka di perangkat ini ----------
 let sess = null;
 try { sess = JSON.parse(localStorage.getItem(LS_SESSION)); } catch(_) {}
 if (ONLINE_READY && sess && /^[a-f0-9]{64}$/.test(sess.key || '')) { folder = {key:sess.key, name:sess.name || 'Folder'}; enterFolder(); }
-else showGate();
+else enterLocal();
 })();
 </script>
 </body>
