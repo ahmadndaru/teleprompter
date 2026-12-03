@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#e9ecf5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#06070b" media="(prefers-color-scheme: dark)">
-<title>Teleprompter</title>
+<title>TelePrompter Online</title>
 <meta name="description" content="Teleprompter gratis: tempel script, teks berjalan seperti credit title, bisa diputar & di-mirror, ikuti suara, dan simpan ke folder online.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Teleprompter">
+<meta name="apple-mobile-web-app-title" content="TelePrompter">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -90,8 +90,17 @@
   .gate-card{position:relative;width:min(420px,100%);padding:32px 28px 24px;display:flex;flex-direction:column;gap:14px;text-align:center;animation:rise .4s var(--ease);background:var(--glass2)}
   .gate-close{position:absolute;top:12px;right:12px}
   @keyframes rise{from{opacity:0;transform:translateY(14px) scale(.98)}}
-  .gate-icon{width:66px;height:66px;margin:0 auto 4px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(135deg,#2f80ff,#19b6d6);color:#fff;box-shadow:0 12px 26px rgba(47,128,255,.4)}
-  .gate-icon svg{width:34px;height:34px}
+  /* maskot: potongan sheet berlatar navy, jadi selalu tampil di dalam "ubin" navy yang serasi */
+  .mascot{display:block;background:#13224a;object-fit:cover}
+  .gate-mascot{width:116px;height:116px;margin:-4px auto 2px;border-radius:30px;box-shadow:0 14px 32px rgba(20,40,100,.35),inset 0 0 0 1px rgba(255,255,255,.12);animation:bob 3.2s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  @media (prefers-reduced-motion: reduce){ .gate-mascot{animation:none} }
+  .brandrow{display:flex;align-items:center;gap:10px;padding:16px 16px 4px}
+  .brandrow img{width:30px;height:30px;border-radius:9px;box-shadow:0 4px 10px rgba(30,95,216,.3)}
+  .brandrow b{font:700 15px/1 var(--display);letter-spacing:-.02em}
+  .empty-m{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:26px 12px;color:var(--label2);font-size:12.5px;line-height:1.45}
+  .empty-m img{width:86px;height:86px;border-radius:24px}
+  .empty-m b{color:var(--label);font-size:13.5px}
   .gate-card h1{margin:0;font:700 25px/1.15 var(--display);letter-spacing:-.025em}
   .gate-card p{margin:0;color:var(--label2);font-size:13.5px;line-height:1.5}
   .field{display:flex;flex-direction:column;gap:6px;text-align:left;font-size:12.5px;font-weight:600;color:var(--label2)}
@@ -106,7 +115,7 @@
 
   /* sidebar */
   #side{display:flex;flex-direction:column;min-height:0;overflow:hidden}
-  .side-top{display:flex;align-items:center;gap:10px;padding:16px 10px 10px 16px}
+  .side-top{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 16px}
   .folder-chip{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
   .folder-ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#2f80ff,#19b6d6);color:#fff;flex-shrink:0;box-shadow:0 6px 14px rgba(47,128,255,.35)}
   .folder-ic svg{width:20px;height:20px}
@@ -299,15 +308,16 @@
   /* notifikasi */
   #toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);display:flex;gap:10px;align-items:center;padding:9px 16px 9px 9px;border-radius:22px;background:rgba(22,22,26,.86);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font-size:13.5px;font-weight:500;line-height:1.35;z-index:100;width:max-content;max-width:min(560px,92vw);box-shadow:0 14px 40px rgba(0,0,0,.3),0 0 0 .5px rgba(255,255,255,.1);animation:toastIn .4s var(--ease)}
   @keyframes toastIn{from{opacity:0;transform:translate(-50%,-14px) scale(.95)}}
-  .tic{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;background:#0a84ff;color:#fff}
-  .tic svg{width:16px;height:16px}
-  #toast.ok .tic{background:#30d158}
-  #toast.err .tic{background:#ff453a}
+  .tic{width:38px;height:38px;border-radius:50%;flex-shrink:0;overflow:hidden;background:#13224a;box-shadow:0 0 0 2px #0a84ff}
+  .tic img{width:100%;height:100%;object-fit:cover;transform:scale(1.18)}
+  #toast.ok .tic{box-shadow:0 0 0 2px #30d158}
+  #toast.err .tic{box-shadow:0 0 0 2px #ff453a}
+  #toast{padding-left:7px}
   #toast button{background:rgba(255,255,255,.16);color:#6cb4ff;border-radius:999px;padding:5px 12px;font-weight:600;margin-left:4px}
   #drop{position:fixed;inset:0;z-index:90;background:rgba(233,236,245,.6);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);display:flex;align-items:center;justify-content:center;pointer-events:none}
   @media (prefers-color-scheme: dark){ #drop{background:rgba(0,0,0,.55)} }
   #drop .dz{display:flex;flex-direction:column;align-items:center;gap:10px;border:2px dashed var(--accent);border-radius:26px;padding:46px 72px;font:600 20px/1.2 var(--display);letter-spacing:-.015em;text-align:center}
-  #drop .dz svg{width:46px;height:46px;color:var(--accent)}
+  #drop .dz img{width:150px;height:auto;border-radius:24px;margin-bottom:4px}
   #drop small{font:400 13px/1.4 var(--font);color:var(--label2)}
 
   /* tablet: panel pengaturan jadi laci kanan */
@@ -387,7 +397,7 @@
 <div id="gate" hidden>
   <form class="gate-card glass" id="gateForm" autocomplete="off">
     <button type="button" class="ibtn gate-close" id="gClose" title="Tutup"><svg class="i" viewBox="0 0 24 24"><use href="#i-x"/></svg></button>
-    <div class="gate-icon"><svg viewBox="0 0 24 24"><use href="#i-folder"/></svg></div>
+    <img class="mascot gate-mascot" id="gMascot" src="m-hero.webp" alt="" width="116" height="116">
     <h1 id="gTitle">Simpan ke folder online</h1>
     <p id="gDesc"></p>
     <label class="field"><span>Nama folder</span><input id="gName" maxlength="60" placeholder="mis. Rekan Senggang" autocapitalize="words" spellcheck="false"></label>
@@ -400,6 +410,7 @@
 
 <div id="app">
   <aside id="side" class="glass">
+    <div class="brandrow"><img src="m-brand.webp" alt="" width="30" height="30"><b>TelePrompter Online</b></div>
     <div class="side-top">
       <div class="folder-chip">
         <div class="folder-ic" id="folderIc"><svg viewBox="0 0 24 24"><use href="#i-device"/></svg></div>
@@ -539,7 +550,7 @@
     <button id="hExit" class="ibtn" title="Keluar (Q / Esc)"><svg class="i" viewBox="0 0 24 24"><use href="#i-x"/></svg></button>
   </div>
 </div>
-<div id="drop" hidden><div class="dz glass"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-docplus"/></svg>Lepaskan untuk mengimpor<small>.docx atau .txt — tiap file jadi script baru (tekan Simpan untuk menyimpannya ke folder)</small></div></div>
+<div id="drop" hidden><div class="dz glass"><img class="mascot" src="m-present.webp" alt="" width="150">Lepaskan untuk mengimpor<small>.docx atau .txt — tiap file jadi script baru (tekan Simpan untuk menyimpannya ke folder)</small></div></div>
 <div id="toast" hidden></div>
 
 <script>
@@ -737,6 +748,7 @@ function openSheet(mode){
     ? 'Beri nama folder dan PIN. Script ini akan disimpan di sana dan bisa dibuka lagi dari HP, tablet, atau laptop mana pun.'
     : 'Masukkan nama folder dan PIN yang pernah kamu pakai untuk melihat script-mu. Kalau belum ada, folder baru bisa dibuat.';
   $('#gSubmit').textContent = mode === 'save' ? 'Simpan' : 'Buka folder';
+  $('#gMascot').src = mode === 'save' ? 'm-hero.webp' : 'm-present.webp';
   $('#gErr').hidden = true; $('#gPin').value = '';
   closeDrawers(); $('#gate').hidden = false;
   setTimeout(() => ($('#gName').value ? $('#gPin') : $('#gName')).focus(), 60);
@@ -764,7 +776,7 @@ $('#gateForm').addEventListener('submit', async e => {
       if (!confirm(`Belum ada folder “${name}” dengan PIN ini.\n\nBuat folder baru?\n\nKalau kamu yakin folder ini sudah pernah dibuat, berarti PIN-nya salah. Pilih Batal lalu periksa lagi.`)) return;
       await fsCreateFolder(key, name);
       info = {name};
-      toast(`Folder “${name}” berhasil dibuat.`, {type:'ok'});
+      toast(`Folder “${name}” berhasil dibuat.`, {type:'ok', face:'excited'});
     }
     let cachedName = '';
     try { cachedName = (JSON.parse(localStorage.getItem(LS_CACHE + key)) || {}).name || ''; } catch(_) {}
@@ -927,7 +939,7 @@ function updateSaveState(){
   const n = folder ? live().filter(s => s.dirty).length : 0;
   $('#saveAllBtn').hidden = n < 2;
   $('#saveAllBtn').querySelector('span').textContent = `Simpan semua (${n})`;
-  document.title = (n ? '● ' : '') + 'Teleprompter';
+  document.title = (n ? '● ' : '') + 'TelePrompter Online';
   if (!cur) return;
   const st = saving ? 'busy' : !folder ? 'local' : cur.conflict ? 'conf' : (cur.dirty || !cur.base) ? 'dirty' : 'ok';
   if (b.dataset.state !== st) {
@@ -954,6 +966,11 @@ function li(cls, name, meta, icon){
   const m = document.createElement('div'); m.className = 'm'; m.textContent = meta;
   el.append(n, m); return el;
 }
+function emptyLi(img, title, text){
+  const el = document.createElement('li'); el.className = 'plain';
+  el.innerHTML = `<div class="empty-m"><img class="mascot" src="m-${img}.webp" alt=""><b></b><span></span></div>`;
+  el.querySelector('b').textContent = title; el.querySelector('span').textContent = text; return el;
+}
 function badge(text, cls){ const b = document.createElement('span'); b.className = 'badge ' + (cls || ''); b.textContent = text; return b; }
 function smallBtn(label, cls, fn){
   const b = document.createElement('button'); b.textContent = label; if (cls) b.className = cls;
@@ -965,6 +982,7 @@ function renderList(){
   $('#trashBtn').innerHTML = showTrash ? ICON('logout') + '<span>Kembali ke daftar script</span>' : ICON('trash') + `<span>Tempat sampah</span><em>${trash.length}</em>`;
   $('.searchbox').hidden = showTrash;
   if (showTrash) {
+    if (!trash.length) { ul.appendChild(emptyLi('sleepy', 'Tempat sampah kosong', 'Script yang dihapus disimpan di sini selama 30 hari.')); return; }
     const head = document.createElement('li'); head.className = 'plain';
     head.innerHTML = '<div class="m">Hanya di perangkat ini. Terhapus permanen setelah 30 hari.</div>';
     if (trash.length) head.appendChild(smallBtn('Kosongkan tempat sampah', 'danger', emptyTrash));
@@ -978,7 +996,7 @@ function renderList(){
     });
     return;
   }
-  if (loading && !live().length) { ul.appendChild(li('plain', 'Memuat script…', 'Mengambil isi folder dari server')); return; }
+  if (loading && !live().length) { ul.appendChild(emptyLi('laptop', 'Memuat script…', 'Mengambil isi folder dari server')); return; }
   const q = $('#search').value.trim().toLowerCase();
   live().sort((a, b) => b.updated - a.updated)
     .filter(s => !q || s.name.toLowerCase().includes(q) || s.text.toLowerCase().includes(q))
@@ -993,7 +1011,7 @@ function renderList(){
       el.onclick = () => { openScript(s.id); closeDrawers(); };
       ul.appendChild(el);
     });
-  if (!ul.children.length) ul.appendChild(li('plain', 'Tidak ada script yang cocok.', ''));
+  if (!ul.children.length) ul.appendChild(emptyLi('thinking', 'Tidak ketemu', 'Tidak ada script yang cocok dengan pencarian.'));
 }
 let listT; const renderListSoon = () => { clearTimeout(listT); listT = setTimeout(renderList, 500); };
 $('#trashBtn').onclick = () => { showTrash = !showTrash; renderList(); };
@@ -1480,8 +1498,8 @@ function frame(t){
       const st = nextStop(P.pos), sp = st ? st.pos : P.posEnd;
       if (sp - P.pos < 0.5) {
         P.pos = sp; P.vel = 0; P.playing = false; vt = 0;
-        if (st) { st.fired = true; toast('Jeda ( // ). Tekan Spasi untuk lanjut.', {type:'info'}); }
-        else toast('Selesai. Tekan Spasi untuk mengulang dari awal, Q atau Esc untuk keluar.', {type:'ok'});
+        if (st) { st.fired = true; toast('Jeda ( // ). Tekan Spasi untuk lanjut.', {type:'info', face:'relieved'}); }
+        else toast('Selesai! Tekan Spasi untuk mengulang dari awal, Q atau Esc untuk keluar.', {type:'ok', face:'proud'});
         updateHud(true);
       } else vt = Math.min(vt, Math.sqrt(2 * a * (sp - P.pos)));
     }
@@ -1754,7 +1772,8 @@ function toast(msg, o = {}){
   const t = $('#toast'); t.innerHTML = '';
   t.className = o.type || 'info';
   const ic = document.createElement('span'); ic.className = 'tic';
-  ic.innerHTML = ICON(o.type === 'ok' ? 'check' : o.type === 'err' ? 'alert' : 'info');
+  const face = o.face || (o.type === 'ok' ? 'happy' : o.type === 'err' ? 'nervous' : 'thinking');
+  ic.innerHTML = `<img src="m-${face}.webp" alt="">`;
   const s = document.createElement('span'); s.textContent = msg;
   t.append(ic, s);
   if (o.action) { const b = document.createElement('button'); b.textContent = o.action; b.onclick = () => { t.hidden = true; o.fn(); }; t.appendChild(b); }
@@ -1774,7 +1793,7 @@ function updateInstallUI(){
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; updateInstallUI(); });
 window.addEventListener('appinstalled', () => {
   deferredInstall = null; updateInstallUI();
-  toast('Teleprompter terpasang. Buka dari layar utama atau menu Start.', {type:'ok'});
+  toast('TelePrompter Online terpasang. Buka dari layar utama atau menu Start.', {type:'ok', face:'love'});
 });
 if ('serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:')
   navigator.serviceWorker.register('sw.js').catch(() => {});

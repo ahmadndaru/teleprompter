@@ -1,8 +1,10 @@
 // Service worker Teleprompter: membuat aplikasi bisa dipasang dan tetap terbuka saat offline.
 // Halaman diambil dari jaringan dulu (supaya versi baru langsung terpakai), cache hanya cadangan.
 // Data script (Firestore) tidak pernah di-cache di sini.
-const CACHE = 'teleprompter-v5';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './favicon-32.png'];
+const CACHE = 'teleprompter-v6';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './favicon-32.png',
+  './m-brand.webp', './m-hero.webp', './m-present.webp', './m-laptop.webp', './m-happy.webp', './m-nervous.webp', './m-thinking.webp',
+  './m-excited.webp', './m-proud.webp', './m-relieved.webp', './m-love.webp', './m-sleepy.webp'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
